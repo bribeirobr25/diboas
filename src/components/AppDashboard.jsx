@@ -4,7 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge.jsx'
 import { LoadingSpinner } from '@/components/ui/loading-spinner.jsx'
 import { SkeletonBalance, SkeletonTransaction } from '@/components/ui/skeleton.jsx'
-import logger from '../utils/logger'
 import { 
   ArrowUpRight,
   ArrowDownLeft,
@@ -93,7 +92,7 @@ export default function AppDashboard() {
   // PERFORMANCE: Memoized recent transaction history getter
   const loadRecentTransactionHistory = useCallback(() => {
     const allUserTransactions = retrieveAllTransactionsFromDataManager()
-    logger.debug('📖 Getting recent transaction history from DataManager:', allUserTransactions.length, 'total transactions')
+    console.log('📖 Getting recent transaction history from DataManager:', allUserTransactions.length, 'total transactions')
     return allUserTransactions.slice(0, 5) // Get last 5 transactions for dashboard
   }, [retrieveAllTransactionsFromDataManager])
   
@@ -107,7 +106,7 @@ export default function AppDashboard() {
   const updateDashboardTransactionsDebounced = useCallback(() => {
     const timeoutId = setTimeout(() => {
       const updatedTransactionHistory = loadRecentTransactionHistory()
-      logger.debug('📚 Updated dashboard transaction history (debounced):', updatedTransactionHistory)
+      console.log('📚 Updated dashboard transaction history (debounced):', updatedTransactionHistory)
       setDashboardTransactionHistory(updatedTransactionHistory)
       refreshWalletBalance(true)
     }, 100) // 100ms debounce
@@ -117,12 +116,12 @@ export default function AppDashboard() {
   
   // MEMORY SAFE: Use safe DataManager subscriptions with semantic event handling
   useDataManagerSubscription('transaction:added', (newTransactionData) => {
-    logger.debug('🔔 DataManager transaction added event received:', newTransactionData)
+    console.log('🔔 DataManager transaction added event received:', newTransactionData)
     updateDashboardTransactionsDebounced()
   }, [updateDashboardTransactionsDebounced])
   
   useDataManagerSubscription('transaction:completed', ({ transaction: completedTransactionData }) => {
-    logger.debug('🔔 DataManager transaction completed event received:', completedTransactionData)
+    console.log('🔔 DataManager transaction completed event received:', completedTransactionData)
     updateDashboardTransactionsDebounced()
   }, [updateDashboardTransactionsDebounced])
   
@@ -135,7 +134,7 @@ export default function AppDashboard() {
     
     // Also listen for custom events (for backward compatibility)
     const handleCustomTransactionCompletedEvent = (customEvent) => {
-      logger.debug('🔔 Custom transaction completed event received:', customEvent.detail)
+      console.log('🔔 Custom transaction completed event received:', customEvent.detail)
       updateDashboardTransactionsDebounced()
     }
     

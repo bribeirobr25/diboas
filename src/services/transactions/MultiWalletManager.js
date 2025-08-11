@@ -4,7 +4,6 @@
  */
 
 import { safeGetJSON, safeSetJSON } from '../../utils/localStorageHelper.js'
-import logger from '../../utils/logger'
 
 export class MultiWalletManager {
   constructor() {
@@ -392,7 +391,7 @@ export class MultiWalletManager {
    * Helper methods for balance operations
    */
   async addBalance(userId, chain, asset, amount) {
-    logger.debug(`Adding ${amount} ${asset} to ${chain} wallet for user ${userId}`)
+    console.log(`Adding ${amount} ${asset} to ${chain} wallet for user ${userId}`)
     
     // Get current balances
     const currentBalances = this.getStoredBalances(userId)
@@ -415,7 +414,7 @@ export class MultiWalletManager {
   }
 
   async subtractBalance(userId, chain, asset, amount) {
-    logger.debug(`Subtracting ${amount} ${asset} from ${chain} wallet for user ${userId}`)
+    console.log(`Subtracting ${amount} ${asset} from ${chain} wallet for user ${userId}`)
     
     // Get current balances
     const currentBalances = this.getStoredBalances(userId)
@@ -437,19 +436,19 @@ export class MultiWalletManager {
 
   async executeAssetSwap(userId, chain, fromAsset, fromAmount, toAsset) {
     // Simulate asset swap
-    logger.debug(`Swapped ${fromAmount} ${fromAsset} to ${toAsset} on ${chain}`)
+    console.log(`Swapped ${fromAmount} ${fromAsset} to ${toAsset} on ${chain}`)
   }
 
   async executeBridge(userId, fromChain, toChain, asset, amount) {
     // Simulate cross-chain bridge
-    logger.debug(`Bridged ${amount} ${asset} from ${fromChain} to ${toChain}`)
+    console.log(`Bridged ${amount} ${asset} from ${fromChain} to ${toChain}`)
   }
 
   async executeAssetPurchase(userId, asset, amount, fees = null) {
     // For asset purchases: subtract USDC from available, add asset to invested
     const purchaseTotal = parseFloat(amount) + parseFloat(fees?.total || 0)
     
-    logger.debug(`Purchasing ${amount} USD worth of ${asset} (total cost: ${purchaseTotal})`)
+    console.log(`Purchasing ${amount} USD worth of ${asset} (total cost: ${purchaseTotal})`)
     
     // Subtract USDC from available balance (including fees)
     await this.subtractBalance(userId, 'SOL', 'USDC', purchaseTotal)
@@ -462,7 +461,7 @@ export class MultiWalletManager {
     // For asset sales: subtract asset from invested, add USDC to available
     const netAmount = parseFloat(amount) - parseFloat(fees?.total || 0)
     
-    logger.debug(`Selling ${amount} USD worth of ${asset} (net proceeds: ${netAmount})`)
+    console.log(`Selling ${amount} USD worth of ${asset} (net proceeds: ${netAmount})`)
     
     // Remove asset from invested portfolio
     await this.removeAssetFromPortfolio(userId, asset, amount)
@@ -474,7 +473,7 @@ export class MultiWalletManager {
   async executeExternalTransfer(userId, chain, amount, fees = null) {
     // Simulate external transfer by subtracting amount + fees from USDC balance
     const transferTotal = parseFloat(amount) + parseFloat(fees?.total || 0)
-    logger.debug(`Transferred ${amount} USDC to external ${chain} wallet (total cost: ${transferTotal})`)
+    console.log(`Transferred ${amount} USDC to external ${chain} wallet (total cost: ${transferTotal})`)
     await this.subtractBalance(userId, 'SOL', 'USDC', transferTotal)
   }
 
@@ -499,7 +498,7 @@ export class MultiWalletManager {
     // Add to existing amount or create new
     storedBalances.SOL.assets[asset] = (storedBalances.SOL.assets[asset] || 0) + assetAmount
     
-    logger.debug(`Added ${assetAmount} ${asset} to portfolio (USD value: $${usdAmount})`)
+    console.log(`Added ${assetAmount} ${asset} to portfolio (USD value: $${usdAmount})`)
     this.storeBalances(userId, storedBalances)
   }
 
@@ -510,7 +509,7 @@ export class MultiWalletManager {
     const storedBalances = this.getStoredBalances(userId)
     
     if (!storedBalances.SOL?.assets?.[asset]) {
-      logger.warn(`Asset ${asset} not found in portfolio`)
+      console.warn(`Asset ${asset} not found in portfolio`)
       return
     }
     
@@ -526,7 +525,7 @@ export class MultiWalletManager {
       delete storedBalances.SOL.assets[asset]
     }
     
-    logger.debug(`Removed ${assetAmount} ${asset} from portfolio (USD value: $${usdAmount})`)
+    console.log(`Removed ${assetAmount} ${asset} from portfolio (USD value: $${usdAmount})`)
     this.storeBalances(userId, storedBalances)
   }
 
@@ -569,12 +568,12 @@ export class MultiWalletManager {
    * Add transaction to history
    */
   addTransactionToHistory(userId, transactionData) {
-    logger.debug('🔄 Adding transaction to history:', { userId, transactionData })
+    console.log('🔄 Adding transaction to history:', { userId, transactionData })
     
     const historyKey = `diboas_transaction_history_${userId}`
     
     let existingHistory = safeGetJSON(historyKey, [])
-    logger.debug('📚 Existing history length:', existingHistory.length)
+    console.log('📚 Existing history length:', existingHistory.length)
     
     const transaction = {
       id: `tx_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
@@ -598,7 +597,7 @@ export class MultiWalletManager {
     }
     
     const success = safeSetJSON(historyKey, existingHistory)
-    logger.debug('💾 Transaction save result:', { success, transaction, newHistoryLength: existingHistory.length })
+    console.log('💾 Transaction save result:', { success, transaction, newHistoryLength: existingHistory.length })
     
     // Dispatch custom event for same-tab updates
     window.dispatchEvent(new CustomEvent('diboas-transaction-completed', {

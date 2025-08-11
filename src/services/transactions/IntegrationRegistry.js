@@ -366,7 +366,7 @@ export class BridgeProviderRegistry extends ProviderRegistry {
     }
 
     // Sort by best rate (lowest fees)
-    return quotes.sort((a, b) => a.total - b.total)
+    return quotes.sort((a, b) => a.totalFees - b.totalFees)
   }
 
   /**
@@ -547,7 +547,7 @@ export class MockBridgeProvider {
   async getQuote({ fromChain, toChain, asset, amount }) {
     const baseFee = 5.0 // Base fee in USD
     const percentageFee = amount * 0.001 // 0.1%
-    const total = baseFee + percentageFee
+    const totalFees = baseFee + percentageFee
     const estimatedTime = 300 + Math.random() * 600 // 5-15 minutes
     
     return {
@@ -555,9 +555,9 @@ export class MockBridgeProvider {
       toChain,
       asset,
       amount,
-      total,
+      totalFees,
       estimatedTime,
-      rate: 1 - (total / amount)
+      rate: 1 - (totalFees / amount)
     }
   }
 }

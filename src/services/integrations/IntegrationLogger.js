@@ -1,5 +1,3 @@
-import logger from '../../utils/logger'
-
 /**
  * Integration Logger
  * Centralized logging for all integration operations
@@ -121,7 +119,7 @@ export class IntegrationLogger {
     const entry = this.createLogEntry('info', message, data)
     
     if (this.enableConsole) {
-      logger.debug(`[INTEGRATION] ${message}`, data || '')
+      console.log(`[INTEGRATION] ${message}`, data || '')
     }
 
     return entry
@@ -136,7 +134,7 @@ export class IntegrationLogger {
     const entry = this.createLogEntry('warn', message, data)
     
     if (this.enableConsole) {
-      logger.warn(`[INTEGRATION] ${message}`, data || '')
+      console.warn(`[INTEGRATION] ${message}`, data || '')
     }
 
     return entry
@@ -158,7 +156,7 @@ export class IntegrationLogger {
     const entry = this.createLogEntry('error', message, errorData)
     
     if (this.enableConsole) {
-      logger.error(`[INTEGRATION] ${message}`, error || '')
+      console.error(`[INTEGRATION] ${message}`, error || '')
     }
 
     return entry

@@ -1,5 +1,3 @@
-import logger from './logger'
-
 /**
  * LocalStorage Helper Utilities
  * Provides robust localStorage operations with corruption detection and recovery
@@ -15,7 +13,7 @@ export function safeGetJSON(key, defaultValue = null) {
     
     // Check if data looks like valid JSON before parsing
     if (!stored.startsWith('{') && !stored.startsWith('[') && !stored.startsWith('"')) {
-      logger.warn(`localStorage key '${key}' contains corrupted data:`, stored.substring(0, 20) + '...')
+      console.warn(`localStorage key '${key}' contains corrupted data:`, stored.substring(0, 20) + '...')
       localStorage.removeItem(key)
       return defaultValue
     }
@@ -23,7 +21,7 @@ export function safeGetJSON(key, defaultValue = null) {
     const parsed = JSON.parse(stored)
     return parsed
   } catch (error) {
-    logger.warn(`Failed to parse localStorage key '${key}':`, error.message)
+    console.warn(`Failed to parse localStorage key '${key}':`, error.message)
     // Clear corrupted data
     localStorage.removeItem(key)
     return defaultValue
@@ -39,7 +37,7 @@ export function safeSetJSON(key, value) {
     localStorage.setItem(key, jsonString)
     return true
   } catch (error) {
-    logger.error(`Failed to store data in localStorage key '${key}':`, error.message)
+    console.error(`Failed to store data in localStorage key '${key}':`, error.message)
     return false
   }
 }
@@ -51,7 +49,7 @@ export function clearCorruptedDiBoaSData() {
   // SAFETY: Only run cleanup in development mode to prevent data loss in production
   const isDevelopment = typeof process !== 'undefined' && process?.env?.NODE_ENV === 'development'
   if (!isDevelopment) {
-    logger.debug('🔒 Data cleanup disabled in production mode for safety')
+    console.log('🔒 Data cleanup disabled in production mode for safety')
     return
   }
   
@@ -77,20 +75,20 @@ export function clearCorruptedDiBoaSData() {
             !stored.match(/^[a-zA-Z0-9_-]+$/) && 
             stored.includes('undefined') && // Only if it contains literal 'undefined' 
             stored.length > 50) {
-          logger.warn(`Clearing corrupted localStorage key: ${key}`)
+          console.warn(`Clearing corrupted localStorage key: ${key}`)
           localStorage.removeItem(key)
           clearedCount++
         }
       }
     } catch (error) {
-      logger.warn(`Error checking localStorage key ${key}, removing it:`, error.message)
+      console.warn(`Error checking localStorage key ${key}, removing it:`, error.message)
       localStorage.removeItem(key)
       clearedCount++
     }
   })
   
   if (clearedCount > 0) {
-    logger.debug(`🧹 Cleared ${clearedCount} corrupted localStorage entries`)
+    console.log(`🧹 Cleared ${clearedCount} corrupted localStorage entries`)
   }
   
   return clearedCount
@@ -105,7 +103,7 @@ export function validateTransactionHistory(userId) {
   
   // Ensure it's an array
   if (!Array.isArray(history)) {
-    logger.warn('Transaction history is not an array, resetting to empty')
+    console.warn('Transaction history is not an array, resetting to empty')
     safeSetJSON(historyKey, [])
     return []
   }
@@ -121,7 +119,7 @@ export function validateTransactionHistory(userId) {
   })
   
   if (validTransactions.length !== history.length) {
-    logger.warn(`Removed ${history.length - validTransactions.length} invalid transactions`)
+    console.warn(`Removed ${history.length - validTransactions.length} invalid transactions`)
     safeSetJSON(historyKey, validTransactions)
   }
   
@@ -140,4 +138,3 @@ export function initializeLocalStorageCleanup() {
     clearCorruptedDiBoaSData()
   }, 5 * 60 * 1000)
 }
-

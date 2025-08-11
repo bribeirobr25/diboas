@@ -121,12 +121,12 @@ export class StripeProvider {
     // Add fixed fee
     const fixedFee = new Money(feeStructure.fixed, currency)
     
-    const total = percentageFee.add(fixedFee)
+    const totalFee = percentageFee.add(fixedFee)
 
     return {
-      processing: total,
+      processing: totalFee,
       network: Money.zero(currency),
-      total: total
+      total: totalFee
     }
   }
 

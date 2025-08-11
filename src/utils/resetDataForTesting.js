@@ -4,13 +4,12 @@
  */
 
 import { dataManager } from '../services/DataManager.js'
-import logger from './logger'
 
 /**
  * Reset all application data to clean state
  */
 export const resetToCleanState = () => {
-  logger.debug('🧹 Resetting application to clean state for testing...')
+  console.log('🧹 Resetting application to clean state for testing...')
   
   // Reset DataManager to clean state
   dataManager.resetToCleanState()
@@ -27,14 +26,14 @@ export const resetToCleanState = () => {
   
   keysToRemove.forEach(key => {
     localStorage.removeItem(key)
-    logger.debug(`🗑️  Removed ${key}`)
+    console.log(`🗑️  Removed ${key}`)
   })
   
   // Clear any session storage as well
   sessionStorage.clear()
   
-  logger.debug('✅ Clean state reset complete!')
-  logger.debug('📊 Current state:', {
+  console.log('✅ Clean state reset complete!')
+  console.log('📊 Current state:', {
     balance: dataManager.getBalance(),
     transactions: dataManager.getTransactions(),
     user: dataManager.getUser()
@@ -49,9 +48,9 @@ export const resetToCleanState = () => {
  * All balances and data are built through actual user transactions
  */
 export const addDemoData = () => {
-  logger.debug('📝 Demo data disabled - users start with clean zero state')
-  logger.debug('💡 All balances are built through actual user transactions (Add, Send, Withdraw, Buy, Sell, Yield strategies)')
-  logger.debug('✅ Application will start with $0 balance')
+  console.log('📝 Demo data disabled - users start with clean zero state')
+  console.log('💡 All balances are built through actual user transactions (Add, Send, Withdraw, Buy, Sell, Yield strategies)')
+  console.log('✅ Application will start with $0 balance')
 }
 
 /**
@@ -72,7 +71,7 @@ export const isCleanState = () => {
   
   const isClean = hasValidBalanceData
   
-  logger.debug('🔍 Clean state check:', {
+  console.log('🔍 Clean state check:', {
     isClean,
     hasValidBalanceData,
     balance: {
@@ -98,18 +97,18 @@ function clearCorruptedData() {
     try {
       const stored = localStorage.getItem(key)
       if (stored && !stored.startsWith('{') && !stored.startsWith('[') && !stored.startsWith('"')) {
-        logger.warn(`🧹 Clearing corrupted key: ${key} = ${stored.substring(0, 20)}...`)
+        console.warn(`🧹 Clearing corrupted key: ${key} = ${stored.substring(0, 20)}...`)
         localStorage.removeItem(key)
         clearedCount++
       }
     } catch (_error) {
-      logger.warn(`🧹 Clearing invalid key: ${key}`)
+      console.warn(`🧹 Clearing invalid key: ${key}`)
       localStorage.removeItem(key)
       clearedCount++
     }
   })
   
-  logger.debug(`✅ Cleared ${clearedCount} corrupted localStorage entries`)
+  console.log(`✅ Cleared ${clearedCount} corrupted localStorage entries`)
   return clearedCount
 }
 
@@ -122,11 +121,11 @@ if (typeof window !== 'undefined') {
   window.addDemoData = addDemoData
   window.clearCorruptedData = clearCorruptedData
   
-  logger.debug('🛠️ Development helpers available:')
-  logger.debug('- window.resetDiBoaSData() - Reset to clean state')
-  logger.debug('- window.checkCleanState() - Check if data is clean')
-  logger.debug('- window.addDemoData() - Demo data disabled, users start with $0')
-  logger.debug('- window.clearCorruptedData() - Clear corrupted localStorage entries')
+  console.log('🛠️ Development helpers available:')
+  console.log('- window.resetDiBoaSData() - Reset to clean state')
+  console.log('- window.checkCleanState() - Check if data is clean')
+  console.log('- window.addDemoData() - Demo data disabled, users start with $0')
+  console.log('- window.clearCorruptedData() - Clear corrupted localStorage entries')
 }
 
 export default {

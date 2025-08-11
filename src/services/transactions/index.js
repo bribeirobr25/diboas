@@ -1,5 +1,3 @@
-import logger from '../../utils/logger'
-
 /**
  * Transaction System Integration
  * Extends the main integration manager with transaction capabilities
@@ -24,7 +22,7 @@ export async function initializeTransactionProviders(integrationManager) {
       const { extendIntegrationManager } = await import('../integrations/IntegrationManagerExtensions.js')
       extendIntegrationManager(integrationManager)
     } catch (error) {
-      logger.warn('Could not extend integration manager:', error.message)
+      console.warn('Could not extend integration manager:', error.message)
     }
     
     // Initialize trading registry
@@ -76,10 +74,10 @@ export async function initializeTransactionProviders(integrationManager) {
     // Register bridge registry with integration manager
     integrationManager.registerRegistry('bridge', bridgeRegistry)
 
-    logger.debug('Transaction providers initialized successfully')
+    console.log('Transaction providers initialized successfully')
     return { success: true }
   } catch (error) {
-    logger.error('Failed to initialize transaction providers:', error)
+    console.error('Failed to initialize transaction providers:', error)
     throw error
   }
 }

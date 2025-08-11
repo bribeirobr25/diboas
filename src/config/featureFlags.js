@@ -5,7 +5,6 @@
  */
 
 import { getCurrentEnvironment, getCurrentRegion, ENV_TYPES, REGIONS, isProduction } from './environments.js'
-import logger from '../utils/logger'
 
 /**
  * Feature flag types for different rollout strategies
@@ -289,7 +288,7 @@ class FeatureFlagManager {
     const flag = featureFlags[flagName]
     
     if (!flag) {
-      logger.warn(`Feature flag '${flagName}' not found`)
+      console.warn(`Feature flag '${flagName}' not found`)
       return false
     }
 

@@ -19,13 +19,20 @@ export default function PaymentMethodSelector({
 
   let methods = transactionType === 'buy' ? buyPaymentMethods : paymentMethods
   
-  // For withdraw transactions, use payment methods directly from service
-  // (service already includes external_wallet in offramp methods)
+  // Add external wallet option for withdraw transactions
+  if (transactionType === 'withdraw') {
+    methods = [
+      ...paymentMethods,
+      { methodId: 'external_wallet', displayLabel: 'External Wallet', paymentIcon: <Wallet className="w-4 h-4" /> }
+    ]
+  }
   
-  // For add transactions, use the payment methods directly from the service
-  // (service already includes My Wallet as crypto_wallet)
+  // Add crypto wallet option for add transactions (at the end)
   if (transactionType === 'add') {
-    methods = paymentMethods
+    methods = [
+      ...paymentMethods,
+      { methodId: 'crypto_wallet', displayLabel: 'Crypto Wallet', paymentIcon: <Wallet className="w-4 h-4" /> }
+    ]
   }
 
   return (
