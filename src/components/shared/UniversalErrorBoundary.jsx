@@ -225,6 +225,8 @@ class UniversalErrorBoundary extends React.Component {
 
   /**
    * Handle navigation to home
+   * Note: Using window.location.href instead of React Router navigate
+   * because error boundaries need to work even when React Router is broken
    */
   handleGoHome = () => {
     logger.info('UniversalErrorBoundary: Navigating to home:', {

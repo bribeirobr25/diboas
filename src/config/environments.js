@@ -1,4 +1,4 @@
-import logger from '../utils/logger'
+import logger from '../utils/logger.js'
 
 /**
  * Environment Configuration System for diBoaS
@@ -42,16 +42,26 @@ export const REGIONS = {
  */
 export const getCurrentEnvironment = () => {
   // Check for explicit environment variable first
-  if (import.meta.env.VITE_APP_ENV) {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_APP_ENV) {
     return import.meta.env.VITE_APP_ENV
   }
   
-  // Fallback to NODE_ENV
-  if (import.meta.env.DEV) {
+  // Node.js environment check
+  if (typeof process !== 'undefined' && process.env.VITE_APP_ENV) {
+    return process.env.VITE_APP_ENV
+  }
+  
+  // Check NODE_ENV for Node.js
+  if (typeof process !== 'undefined' && process.env.NODE_ENV) {
+    return process.env.NODE_ENV
+  }
+  
+  // Vite environment check
+  if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
     return ENV_TYPES.DEVELOPMENT
   }
   
-  if (import.meta.env.PROD) {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.PROD) {
     return ENV_TYPES.PRODUCTION
   }
   
@@ -62,7 +72,17 @@ export const getCurrentEnvironment = () => {
  * Current region detection
  */
 export const getCurrentRegion = () => {
-  return import.meta.env.VITE_APP_REGION || REGIONS.GLOBAL
+  // Vite environment
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_APP_REGION) {
+    return import.meta.env.VITE_APP_REGION
+  }
+  
+  // Node.js environment
+  if (typeof process !== 'undefined' && process.env.VITE_APP_REGION) {
+    return process.env.VITE_APP_REGION
+  }
+  
+  return REGIONS.GLOBAL
 }
 
 /**
@@ -295,8 +315,8 @@ export const getEnvironmentInfo = () => {
     apiEnvironment: envConfig.apiEnvironment,
     baseUrl: apiConfig.baseUrl,
     debugMode: envConfig.debugMode,
-    buildTime: import.meta.env.VITE_BUILD_TIME || 'unknown',
-    version: import.meta.env.VITE_APP_VERSION || '1.0.0'
+    buildTime: (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_BUILD_TIME : process.env.VITE_BUILD_TIME) || 'unknown',
+    version: (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_APP_VERSION : process.env.VITE_APP_VERSION) || '1.0.0'
   }
 }
 

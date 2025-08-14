@@ -6,6 +6,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { SECURE_ROUTES } from '../../utils/secureRouting.js'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.jsx'
 import { Button } from '../ui/button.jsx'
 import { Input } from '../ui/input.jsx'
@@ -1167,7 +1168,7 @@ export default function StrategyConfigurationWizard() {
                   </Button>
                   <Button 
                     variant="outline"
-                    onClick={() => navigate('/category/yield')}
+                    onClick={() => navigate(SECURE_ROUTES.APP.STRATEGY)}
                   >
                     Go to Dashboard
                   </Button>
@@ -1250,13 +1251,13 @@ export default function StrategyConfigurationWizard() {
 
       <div className="space-y-3">
         <Button 
-          onClick={() => navigate('/category/yield')}
+          onClick={() => navigate(SECURE_ROUTES.APP.STRATEGY)}
           className="w-full"
         >
           View All Strategies
         </Button>
         <Button 
-          onClick={() => navigate('/account')}
+          onClick={() => navigate(SECURE_ROUTES.APP.ACCOUNT)}
           variant="outline"
           className="w-full"
         >
@@ -1276,7 +1277,7 @@ export default function StrategyConfigurationWizard() {
         title="Strategy Configuration"
         subtitle={`Step ${currentStep} of 8`}
         showBackButton={true}
-        backTo="/category/yield"
+        backTo={SECURE_ROUTES.APP.STRATEGY}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-8">

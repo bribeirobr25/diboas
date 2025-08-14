@@ -287,12 +287,6 @@ class DataManager {
     }
   }
 
-  /**
-   * Keep original method for backward compatibility
-   */
-  getDefaultFinObjectives() {
-    return this.getCleanFinObjectives()
-  }
 
   /**
    * Get clean yield data
@@ -307,12 +301,6 @@ class DataManager {
     }
   }
 
-  /**
-   * Keep original method for backward compatibility
-   */
-  getDefaultYieldData() {
-    return this.getCleanYieldData()
-  }
 
   /**
    * Get risk level configurations
@@ -681,8 +669,7 @@ class DataManager {
     try {
       const { type, amount, netAmount, fees, asset, paymentMethod } = transactionData
       
-      // Use the pre-calculated netAmount if provided (single source of truth)
-      // Otherwise fall back to amount for backward compatibility
+      // Use netAmount as single source of truth
       const amountToProcess = netAmount !== undefined ? parseFloat(netAmount) : parseFloat(amount)
       
       // Debug logging to track balance processing
@@ -972,7 +959,6 @@ class DataManager {
         (transactionData.type === 'sell' ? (transactionData.netAmount || transactionData.amount - (transactionData.fees?.total || 0)) : undefined),
       dexProvider: transactionData.dexProvider,
       exchangeRate: transactionData.exchangeRate,
-      // Legacy fields for backward compatibility
       timestamp: transactionData.createdAt || new Date().toISOString(),
       transactionHash: transactionData.txHash || this.generateMockTransactionHash(transactionData.type, transactionData.asset),
       transactionLink: transactionData.explorerLink || this.generateMockTransactionLink(transactionData.txHash || 'mock', transactionData.type, transactionData.asset),
@@ -1019,7 +1005,6 @@ class DataManager {
       // Mark as failed transaction for UI differentiation
       isFailed: true,
       onChainStatus: 'failed',
-      // Legacy fields for backward compatibility
       timestamp: new Date().toISOString(),
       netAmount: 0 // No balance change for failed transactions
     }
@@ -1212,8 +1197,6 @@ class DataManager {
       }
     } catch (error) {
       logger.warn('Failed to load encrypted balance:', error)
-      // Fallback to try legacy unencrypted data
-      this.loadLegacyBalance(userId)
     }
     
     // Load encrypted transactions
@@ -1228,48 +1211,12 @@ class DataManager {
       }
     } catch (error) {
       logger.warn('Failed to load encrypted transactions:', error)
-      // Fallback to try legacy unencrypted data
-      this.loadLegacyTransactions(userId)
     }
     
     this.state.lastUpdated = Date.now()
     this.emit('state:loaded', this.state)
   }
 
-  /**
-   * Legacy fallback methods for unencrypted data migration
-   */
-  loadLegacyBalance(userId) {
-    const storedBalance = localStorage.getItem(`diboas_balances_${userId}`)
-    if (storedBalance) {
-      try {
-        const balance = JSON.parse(storedBalance)
-        this.state.balance = balance
-        // Migrate to encrypted storage
-        this.persistBalance()
-        // Remove legacy unencrypted data
-        localStorage.removeItem(`diboas_balances_${userId}`)
-      } catch (error) {
-        logger.warn('Failed to migrate legacy balance:', error)
-      }
-    }
-  }
-
-  loadLegacyTransactions(userId) {
-    const storedTransactions = localStorage.getItem(`diboas_transaction_history_${userId}`)
-    if (storedTransactions) {
-      try {
-        const transactions = JSON.parse(storedTransactions)
-        this.state.transactions = transactions
-        // Migrate to encrypted storage
-        this.persistTransactions()
-        // Remove legacy unencrypted data
-        localStorage.removeItem(`diboas_transaction_history_${userId}`)
-      } catch (error) {
-        logger.warn('Failed to migrate legacy transactions:', error)
-      }
-    }
-  }
 
   /**
    * Persist current state
@@ -3459,19 +3406,6 @@ class DataManager {
     }
   }
 
-  /**
-   * Register fallback service
-   */
-  registerFallbackService(serviceType, fallbackFunction) {
-    try {
-      errorRecoveryService.registerFallbackService(serviceType, fallbackFunction)
-      logger.info(`Fallback service registered for ${serviceType}`)
-      return { success: true }
-    } catch (error) {
-      logger.error('Failed to register fallback service:', error)
-      return { success: false, error: error.message }
-    }
-  }
 
   /**
    * Execute operation with retry logic
@@ -3695,9 +3629,5 @@ export const useDataManager = () => {
   return dataManager
 }
 
-// Function export for backward compatibility with tests
-export const getDataManager = () => {
-  return dataManager
-}
 
 export default dataManager

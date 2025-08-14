@@ -1,8 +1,12 @@
-# Multi-Balance Wallet Platform - Technical Implementation Guide
+# Multi-Balance Wallet Platform - Future Architecture Guide
+
+> **⚠️ FUTURE IMPLEMENTATION**: This document contains advanced architectural patterns and complex transaction flows planned for future phases. The current diBoaS platform implements the simplified 3-category structure described in the main README.md.
 
 ## Executive Summary
 
-This document provides technical implementation guidance for a multi-balance wallet platform built on Domain-Driven Design (DDD) and Event-Driven Architecture (EDA) principles. The platform manages three distinct balance types (Available, Invested, Strategy) with comprehensive transaction flows across Banking, Investing, and Goal Strategy categories.
+This document provides technical implementation guidance for the **future advanced architecture** of the diBoaS multi-balance wallet platform built on Domain-Driven Design (DDD) and Event-Driven Architecture (EDA) principles. The platform will manage three distinct balance types (Available, Invested, Strategy) with comprehensive transaction flows across Banking, Investing, and Goal Strategy categories.
+
+**Current Status**: The information in this document represents future architectural planning and is not part of the current implementation phase.
 
 ## Part I: Domain Model & Bounded Contexts
 
@@ -383,22 +387,28 @@ COMPENSATING → [FAILED, COMPLETED]
 ### Balance Types & Transitions
 
 #### Available Balance (USDC on SOL)
+- **Asset Type**: USDC on Solana chain only
+- **Storage**: Physical asset in user's non-custodial Solana wallet
 - **Sources**: Deposits, sell transactions, strategy withdrawals
 - **Uses**: Sends, withdrawals, buy transactions, strategy launches
 - **Constraints**: Must maintain minimum balance for transaction fees
 - **Reconciliation**: Real-time with Solana network
 
 #### Invested Balance (BTC, ETH, SOL, SUI)
+- **Asset Types**: BTC, ETH, SOL, SUI, and tokenized assets (excludes USDC)
+- **Storage**: Physical assets in user's non-custodial wallets across 4 supported chains
 - **Sources**: Buy transactions (on-chain and on-ramp)
 - **Uses**: Sell transactions, external withdrawals
 - **Constraints**: Asset-specific minimum amounts
-- **Reconciliation**: Multi-chain balance verification
+- **Reconciliation**: Multi-chain balance verification with actual wallet holdings
 
-#### Strategy Balance (DeFi Positions)
-- **Sources**: Strategy launches from available balance
-- **Uses**: Strategy stops to available balance
+#### Strategy Balance (Virtual DeFi Tracking)
+- **Asset Type**: Virtual balance tracking, not physical storage
+- **Storage**: Tracking data only - funds deployed in 3rd party DeFi protocols
+- **Sources**: Strategy launches from available balance (initial amount)
+- **Uses**: Strategy stops to available balance (final amount including P&L)
 - **Constraints**: Provider-specific lock periods and minimum amounts
-- **Reconciliation**: DeFi protocol position tracking
+- **Reconciliation**: Live P&L updates from DeFi protocol providers
 
 ### Balance Reservation System
 
@@ -573,7 +583,7 @@ COMPENSATING → [FAILED, COMPLETED]
 
 ## Conclusion
 
-This implementation guide provides a comprehensive framework for building a multi-balance wallet platform using Domain-Driven Design and Event-Driven Architecture. The architecture ensures:
+This implementation guide provides a comprehensive framework for the **future advanced architecture** of the diBoaS multi-balance wallet platform using Domain-Driven Design and Event-Driven Architecture. The architecture ensures:
 
 - **Fund Safety**: No transaction should result in fund loss
 - **User Experience**: Clear communication and error handling
@@ -582,11 +592,15 @@ This implementation guide provides a comprehensive framework for building a mult
 - **Reliability**: Comprehensive error handling and compensation
 - **Compliance**: Built-in regulatory requirement support
 
-The technical team should focus on implementing the bounded contexts as separate microservices, with clear event contracts between them. The saga pattern ensures transaction consistency across services, while the provider abstraction layer enables easy integration with multiple external services.
+> **⚠️ Implementation Timeline**: This advanced architecture represents future phases. The current diBoaS platform implements the simplified 3-category transaction system (Banking, Investing, Goal Strategies) as described in the main project documentation.
+
+When ready for implementation, the technical team should focus on implementing the bounded contexts as separate microservices, with clear event contracts between them. The saga pattern ensures transaction consistency across services, while the provider abstraction layer enables easy integration with multiple external services.
 
 ---
 
 **Document Version**: 1.0  
+**Implementation Phase**: Future Architecture (Postponed)  
+**Current Implementation**: See main README.md for simplified 3-category system  
 **Target Architecture**: Domain-Driven Design + Event-Driven Architecture  
 **Primary Asset**: USDC on Solana  
 **Transaction Categories**: Banking, Investing, Goal Strategy  

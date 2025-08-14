@@ -33,19 +33,3 @@ export function createFeeService(feeProviderService, eventBus, storage) {
     feeRateRepository
   }
 }
-
-export default {
-  FeeAmount,
-  FeeType,
-  FeeStructure,
-  FeeCalculationService,
-  FeeCalculationError,
-  FeeRateRepository,
-  FeeCalculated,
-  FeeRatesUpdated,
-  FeeValidationFailed,
-  FeeCalculationFailed,
-  FeeComparisonRequested,
-  FeeComparisonCompleted,
-  createFeeService
-}

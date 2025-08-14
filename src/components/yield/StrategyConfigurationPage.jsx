@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { dataManager } from '../../services/DataManager.js'
+import { SECURE_ROUTES } from '../../utils/secureRouting.js'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Button } from '@/components/ui/button.jsx'
 import { Badge } from '@/components/ui/badge.jsx'
@@ -213,7 +214,7 @@ export default function StrategyConfigurationPage() {
   }
 
   const handleBackClick = () => {
-    navigate('/category/yield')
+    navigate(SECURE_ROUTES.APP.STRATEGY)
   }
 
   const getRiskToleranceScore = (tolerance) => {

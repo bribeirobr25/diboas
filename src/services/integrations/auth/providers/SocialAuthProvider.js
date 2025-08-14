@@ -301,7 +301,7 @@ export class SocialAuthProvider {
 
     const params = new URLSearchParams({
       client_id: providerConfig.clientId,
-      redirect_uri: options.redirectUri || 'http://localhost:5174/auth/callback',
+      redirect_uri: options.redirectUri || `${import.meta.env.VITE_DAPP_URL || 'https://dapp.diboas.com'}/auth/callback`,
       response_type: provider === 'apple' ? 'code id_token' : 'code',
       scope: provider === 'google' ? providerConfig.scopes.join(' ') : '',
       state: options.state || Math.random().toString(36).substring(7)

@@ -38,7 +38,14 @@ export class MockupTransactionTypeProviderService {
         retries: 3,
         retryDelay: 1000,
         exponentialBackoff: true,
-        fallback: this._getFallbackTransactionTypes(),
+        fallback: () => {
+          try {
+            return this._getFallbackTransactionTypes() || []
+          } catch (error) {
+            logger.error('Error getting fallback transaction types:', error)
+            return []
+          }
+        },
         throwOnFailure: false
       }
     )
@@ -53,7 +60,15 @@ export class MockupTransactionTypeProviderService {
       {
         timeout: 6000,
         retries: 3,
-        fallback: this._getFallbackTransactionTypes().filter(t => t.category === category),
+        fallback: () => {
+          try {
+            const fallbackTypes = this._getFallbackTransactionTypes()
+            return Array.isArray(fallbackTypes) ? fallbackTypes.filter(t => t.category === category) : []
+          } catch (error) {
+            logger.error('Error getting fallback transaction types:', error)
+            return []
+          }
+        },
         throwOnFailure: false
       }
     )

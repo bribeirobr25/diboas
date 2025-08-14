@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { checkAuthRateLimit } from '../utils/advancedRateLimiter.js'
-import logger from '../utils/logger'
+import logger from '../utils/logger.js'
+import jwtTokenService from '../services/auth/JWTTokenService.js'
+import subdomainSessionManager from '../services/auth/SubdomainSessionManager.js'
+import { buildSubdomainUrl, SUBDOMAINS, detectCurrentSubdomain } from '../config/subdomains.js'
+import { getApiConfig, isProduction } from '../config/environments.js'
 
 /**
  * Authentication error types for user-friendly messages
@@ -124,10 +128,18 @@ export function useAuthentication() {
       
       await Promise.race([authPromise, timeoutPromise])
       
-      // Success - reset retry count and navigate
+      // Success - reset retry count and redirect to dapp subdomain
       setRetryCount(0)
       setIsProcessingAuth(false)
-      navigate('/app')
+      
+      // Redirect to app dashboard after successful authentication
+      if (import.meta.env.DEV) {
+        // In development, navigate to /app route
+        navigate('/app')
+      } else {
+        // In production, stay on current subdomain (dapp.diboas.com)
+        navigate('/')
+      }
       
     } catch (error) {
       setIsProcessingAuth(false)
@@ -139,34 +151,113 @@ export function useAuthentication() {
    * Internal function to handle email authentication steps
    */
   const performEmailAuthentication = async (email, password, isRegistering) => {
-    if (isRegistering) {
-      setCurrentProcessingStep('Validating email address...')
-      await simulateAPICall(1000)
-      
-      // Simulate email existence check
-      if (email.toLowerCase().includes('existing')) {
-        throw new AuthError(AUTH_ERRORS.EMAIL_EXISTS)
+    const apiConfig = getApiConfig()
+    
+    try {
+      if (isRegistering) {
+        setCurrentProcessingStep('Validating email address...')
+        
+        // Call signup API
+        const signupResponse = await fetch(`${apiConfig.authUrl}/signup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Subdomain': detectCurrentSubdomain()
+          },
+          body: JSON.stringify({ 
+            email, 
+            password,
+            subdomain: detectCurrentSubdomain() 
+          })
+        })
+        
+        if (!signupResponse.ok) {
+          const errorData = await signupResponse.json()
+          
+          if (signupResponse.status === 409) {
+            throw new AuthError(AUTH_ERRORS.EMAIL_EXISTS)
+          } else if (signupResponse.status === 400) {
+            throw new AuthError(AUTH_ERRORS.WEAK_PASSWORD)
+          } else {
+            throw new AuthError(AUTH_ERRORS.UNKNOWN, errorData.message)
+          }
+        }
+        
+        const signupData = await signupResponse.json()
+        
+        setCurrentProcessingStep('Setting up your account...')
+        
+        // Store tokens and start session
+        await jwtTokenService.storeTokens(
+          signupData.accessToken, 
+          signupData.refreshToken, 
+          signupData.user
+        )
+        
+        await subdomainSessionManager.startSession()
+        
+      } else {
+        setCurrentProcessingStep('Verifying credentials...')
+        
+        // Call login API
+        const loginResponse = await fetch(`${apiConfig.authUrl}/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Subdomain': detectCurrentSubdomain()
+          },
+          body: JSON.stringify({ 
+            email, 
+            password,
+            subdomain: detectCurrentSubdomain() 
+          })
+        })
+        
+        if (!loginResponse.ok) {
+          const errorData = await loginResponse.json()
+          
+          if (loginResponse.status === 401) {
+            throw new AuthError(AUTH_ERRORS.INVALID_CREDENTIALS)
+          } else if (loginResponse.status === 423) {
+            throw new AuthError(AUTH_ERRORS.BLOCKED)
+          } else if (loginResponse.status === 429) {
+            throw new AuthError(AUTH_ERRORS.RATE_LIMITED)
+          } else {
+            throw new AuthError(AUTH_ERRORS.UNKNOWN, errorData.message)
+          }
+        }
+        
+        const loginData = await loginResponse.json()
+        
+        setCurrentProcessingStep('Signing you in...')
+        
+        // Store tokens and start session
+        await jwtTokenService.storeTokens(
+          loginData.accessToken, 
+          loginData.refreshToken, 
+          loginData.user
+        )
+        
+        await subdomainSessionManager.startSession()
+      }
+    } catch (error) {
+      // Re-throw custom errors
+      if (error instanceof AuthError) {
+        throw error
       }
       
-      setCurrentProcessingStep('Creating diBoaS account...')
-      await simulateAPICall(2000)
-      
-      setCurrentProcessingStep('Setting up your wallet...')
-      await simulateAPICall(2000)
-      
-      setCurrentProcessingStep('Finalizing setup...')
-      await simulateAPICall(1000)
-    } else {
-      setCurrentProcessingStep('Verifying credentials...')
-      await simulateAPICall(1000)
-      
-      // Simulate invalid credentials
-      if (email.toLowerCase().includes('invalid') || password === 'wrong') {
-        throw new AuthError(AUTH_ERRORS.INVALID_CREDENTIALS)
+      // Handle network errors
+      if (error.name === 'TypeError' || error.message.includes('fetch')) {
+        throw new AuthError(AUTH_ERRORS.NETWORK_ERROR)
       }
       
-      setCurrentProcessingStep('Signing you in...')
-      await simulateAPICall(1500)
+      // Handle timeout errors
+      if (error.name === 'AbortError') {
+        throw new AuthError(AUTH_ERRORS.TIMEOUT)
+      }
+      
+      // Generic error
+      throw new AuthError(AUTH_ERRORS.UNKNOWN, error.message)
     }
   }
 
@@ -199,7 +290,15 @@ export function useAuthentication() {
       
       setRetryCount(0)
       setIsProcessingAuth(false)
-      navigate('/app')
+      
+      // Redirect to app dashboard after successful authentication
+      if (import.meta.env.DEV) {
+        // In development, navigate to /app route
+        navigate('/app')
+      } else {
+        // In production, stay on current subdomain (dapp.diboas.com)
+        navigate('/')
+      }
       
     } catch (error) {
       setIsProcessingAuth(false)
@@ -237,7 +336,15 @@ export function useAuthentication() {
       
       setRetryCount(0)
       setIsProcessingAuth(false)
-      navigate('/app')
+      
+      // Redirect to app dashboard after successful authentication
+      if (import.meta.env.DEV) {
+        // In development, navigate to /app route
+        navigate('/app')
+      } else {
+        // In production, stay on current subdomain (dapp.diboas.com)
+        navigate('/')
+      }
       
     } catch (error) {
       setIsProcessingAuth(false)

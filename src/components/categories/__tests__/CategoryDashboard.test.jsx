@@ -132,7 +132,7 @@ describe('CategoryDashboard', () => {
       const bankingCard = bankingTitleElements[0].closest('.category-card')
       fireEvent.click(bankingCard)
 
-      expect(mockNavigate).toHaveBeenCalledWith('/category/banking')
+      expect(mockNavigate).toHaveBeenCalledWith('/banking')
     })
 
     test('navigates to investment category when clicked', () => {
@@ -145,7 +145,7 @@ describe('CategoryDashboard', () => {
       const investmentCard = screen.getByText('Buy/Sell').closest('.category-card')
       fireEvent.click(investmentCard)
 
-      expect(mockNavigate).toHaveBeenCalledWith('/category/investment')
+      expect(mockNavigate).toHaveBeenCalledWith('/investing')
     })
 
     test('navigates to yield category when clicked', () => {
@@ -158,7 +158,7 @@ describe('CategoryDashboard', () => {
       const yieldCard = screen.getByText('FinObjective').closest('.category-card')
       fireEvent.click(yieldCard)
 
-      expect(mockNavigate).toHaveBeenCalledWith('/category/yield')
+      expect(mockNavigate).toHaveBeenCalledWith('/strategy')
     })
 
     test('navigates when highlight button is clicked', () => {
@@ -171,7 +171,7 @@ describe('CategoryDashboard', () => {
       const addMoneyButton = screen.getByText('Add Money')
       fireEvent.click(addMoneyButton)
 
-      expect(mockNavigate).toHaveBeenCalledWith('/category/banking')
+      expect(mockNavigate).toHaveBeenCalledWith('/banking')
     })
   })
 
@@ -260,7 +260,7 @@ describe('CategoryDashboard', () => {
         subtitle: 'Banking',
         description: 'Move money in and out of your diBoaS wallet',
         highlight: 'Add Money',
-        route: '/category/banking'
+        route: '/banking'
       })
       
       expect(CATEGORIES.investment).toEqual({
@@ -269,7 +269,7 @@ describe('CategoryDashboard', () => {
         subtitle: 'Invest',
         description: 'Build your portfolio with crypto and tokenized assets',
         highlight: 'Crypto',
-        route: '/category/investment'
+        route: '/investing'
       })
       
       expect(CATEGORIES.yield).toEqual({
@@ -278,7 +278,7 @@ describe('CategoryDashboard', () => {
         subtitle: 'Yield',
         description: 'Grow your wealth with goal-driven DeFi strategies',
         highlight: 'Emergency Fund',
-        route: '/category/yield'
+        route: '/strategy'
       })
     })
   })

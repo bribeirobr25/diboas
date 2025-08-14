@@ -31,7 +31,7 @@ export const useTransactionTypes = (category = null, userId = null) => {
       ...type,
       icon: ICON_MAP[type.iconType] ? 
         React.createElement(ICON_MAP[type.iconType], { className: "w-4 h-4" }) : 
-        React.createElement(Plus, { className: "w-4 h-4" }) // fallback
+        React.createElement(Plus, { className: "w-4 h-4" })
     }))
   }
 
@@ -71,20 +71,11 @@ export const useTransactionTypes = (category = null, userId = null) => {
       logger.error('useTransactionTypes: Failed to load transaction types:', err)
       setError(err)
       
-      // Try to use fallback data
-      try {
-        const fallbackTypes = await mockupTransactionTypeProviderService._getFallbackTransactionTypes()
-        const formattedFallback = formatTransactionTypes(fallbackTypes)
-        setTransactionTypes(formattedFallback)
-        return formattedFallback
-      } catch (fallbackError) {
-        logger.error('useTransactionTypes: Fallback also failed:', fallbackError)
-        throw err
-      }
+      throw err
     } finally {
       setIsLoading(false)
     }
-  }, [category, userId, transactionTypes, lastUpdated])
+  }, [category, userId])
 
   // Get transaction type by ID
   const getTransactionTypeById = useCallback(async (typeId) => {
@@ -177,7 +168,7 @@ export const useTransactionTypes = (category = null, userId = null) => {
   // Load on mount and when dependencies change
   useEffect(() => {
     loadTransactionTypes()
-  }, [category, userId])
+  }, [loadTransactionTypes])
 
   return {
     transactionTypes,

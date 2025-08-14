@@ -13,10 +13,10 @@ Comprehensive fee calculation and display system for all transaction types.
 **NO MINIMUM FEES APPLIED**: Users pay exactly the amount retrieved from the 3rd party providers
 
 **Mockup Service Values**:
-- **BTC**: 1% of transaction amount
-- **ETH**: 0.5% of transaction amount
-- **SOL**: 0.0001% of transaction amount
-- **SUI**: 0.0003% of transaction amount
+- **BTC**: 1% of fiat transaction amount
+- **ETH**: 0.5% of fiat transaction amount
+- **SOL**: 0.0001% of fiat transaction amount
+- **SUI**: 0.0005% of fiat transaction amount
 
 ### Payment Provider Fees (On/Off-Ramp)
 **On/Off-Ramp (Add/Withdraw)**: Comes from 3rd Party Payment providers
@@ -30,8 +30,8 @@ Comprehensive fee calculation and display system for all transaction types.
 **DEX Fees**: Comes from 3rd Party DEX with Swap or Bridging operations
 
 **Mockup Service Values**:
-- 0.8% DEX fee for all transactions that has DEX fees and are not using SOLANA wallets
-- For Solana wallets or chain, DEX fee = 0%
+- 0.8% DEX fee for all On-Chain transactions (Send, Withdraw to External Wallet, Buy, Sell, Start/Launch, Stop) on non-Solana networks
+- 0% DEX fee for Solana network transactions
 
 ### DeFi Fees (Start and Stop transactions only)
 **DeFi Fees**: Comes from 3rd Party DeFi providers
@@ -103,41 +103,49 @@ Comprehensive fee calculation and display system for all transaction types.
 - **On-Chain transaction link**: add the transaction link into the transaction history together with the transaction data, not only for successful transactions, but also for failed transactions
   - For failed transaction do NOT change the funds on the Available Balance or Invested Balance and add an information that the funds were not changed in the transaction history with the data of the failed transaction
 - **P.S.**: For now there should be a mockup service simulating this On-Chain answer
-  - taking 2 seconds for all transactions and assets except for BTC this should take 5 seconds to send the successful message
+  - taking 2 seconds for all transactions and assets to send the successful message
 
 ## Transaction-Specific Fee Examples
 
 ### Add Transaction Fees
-- diBoaS fee: 0.09%
-- Network fee: 0.001% (mockup)
-- Provider fees (mockup):
+- diBoaS fee: 0.09% of fiat transaction amount
+- Network fee: 0.0001% (Solana network fee - mockup)
+- Provider fees (On-Ramp mockup):
   - Apple Pay: 0.5%, Google Pay: 0.5%
   - Credit Card: 1%, Bank: 1%
   - PayPal: 3%
 
 ### Withdraw Transaction Fees
-- diBoaS fee: 0.9%
+- diBoaS fee: 0.9% of fiat transaction amount
 - Network fee: Based on selected asset:
   - BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%
-- Payment fee: For external payments:
+- Payment fee: For Off-Ramp external payments:
   - Apple Pay: 3%, Google Pay: 3%
   - Credit Card: 2%, Bank: 2%
   - PayPal: 4%
-- DEX fee: Only for On-Chain transactions: 0.8%
+- DEX fee: For On-Chain external wallet transactions: 0.8% (0% for Solana)
 
 ### Send Transaction Fees
-- diBoaS fee: 0.09%
-- Network fee: 0.0001% - NO minimum applied
+- diBoaS fee: 0.09% of fiat transaction amount
+- Network fee: 0.0001% (Solana network fee - NO minimum applied)
+- DEX fee: 0% (Solana network)
 - Provider fee: Not Applicable (P2P transaction)
 
 ### Investment Transaction Fees
-- diBoaS fee: 0.09%
-- Network fee: Based on selected asset
-- Payment fee: For external payments (same as Add Transaction)
-- DEX fee: Only for On-Chain transactions
+- diBoaS fee: 0.09% of fiat transaction amount
+- Network fee: Based on selected asset's chain (BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%)
+- Payment fee: For On-Ramp external payments:
+  - Apple Pay: 0.5%, Google Pay: 0.5%
+  - Credit Card: 1%, Bank: 1%
+  - PayPal: 3%
+- DEX fee: For On-Chain transactions: 0.8% (0% for Solana)
 
 ### Strategy Transaction Fees
-- diBoaS fee: 0.09%
-- Network fee: Based on selected strategy's primary chain
-- DEX fee: From DEX providers
-- DeFi fee: From DeFi providers (varies by chain)
+- diBoaS fee: 0.09% of fiat transaction amount
+- Network fee: Based on selected strategy's primary chain (BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%)
+- DEX fee: From DEX providers: 0.8% (0% for Solana)
+- DeFi fee: From DeFi providers (varies by chain):
+  - 0.7% - For Solana providers
+  - 0.9% - For Sui providers
+  - 1.2% - For Ethereum Layer 1 providers
+  - 1.5% - For Bitcoin providers

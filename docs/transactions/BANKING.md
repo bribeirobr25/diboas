@@ -44,8 +44,8 @@ Traditional bank-like operations: Add/Deposit Money, Send and Withdraw. This cat
 ### Fee Structure
 Only applicable for On-Ramp:
 - **diBoaS fee**: 0.09% of fiat transaction amount
-- **Network fee**: 0.001% - NO minimum applied (mockup)
-- **Provider fees**: Variable by payment method (mockup):
+- **Network fee**: 0.0001% (Solana network fee - NO minimum applied, mockup)
+- **Provider fees**: Variable by payment method (On-Ramp mockup):
   - Apple Pay: 0.5%, Google Pay: 0.5%
   - Credit Card: 1%, Bank: 1%
   - PayPal: 3%
@@ -96,11 +96,11 @@ Only applicable for On-Ramp:
 - **diBoaS fee**: 0.9% of fiat transaction amount
 - **Network fee**: Based on selected asset (mockup):
   - BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%
-- **Payment fee**: For external payments (mockup):
+- **Payment fee**: For Off-Ramp external payments (mockup):
   - Apple Pay: 3%, Google Pay: 3%
   - Credit Card: 2%, Bank: 2%
   - PayPal: 4%
-- **DEX fee**: Only for On-Chain transactions: 0.8% (mockup)
+- **DEX fee**: For On-Chain external wallet transactions: 0.8% (0% for Solana, mockup)
 
 ## Send (P2P Transfer) ✅
 
@@ -132,7 +132,8 @@ Only applicable for On-Ramp:
 
 ### Fee Structure
 - **diBoaS fee**: 0.09% of fiat transaction amount
-- **Network fee**: 0.0001% - NO minimum applied (mockup)
+- **Network fee**: 0.0001% (Solana network fee - NO minimum applied, mockup)
+- **DEX fee**: 0% (Solana network)
 - **Provider fee**: Not Applicable (P2P transaction)
 
 ## Validation Requirements

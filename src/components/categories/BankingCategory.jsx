@@ -23,6 +23,7 @@ import {
   Info
 } from 'lucide-react'
 import PageHeader from '../shared/PageHeader.jsx'
+import { SECURE_ROUTES } from '../../utils/secureRouting.js'
 import '../../styles/categories.css'
 
 // Banking action configurations - Updated order and removed Request Money
@@ -33,7 +34,7 @@ const BANKING_ACTIONS = {
     description: 'Deposit funds to your diBoaS wallet',
     icon: ArrowDownLeft,
     color: 'bg-green-100 text-green-800 border-green-200',
-    route: '/category/banking/add',
+    route: SECURE_ROUTES.APP.BANKING_ADD,
     highlighted: true,
     methods: ['Bank Transfer', 'Debit Card', 'Crypto Wallet'],
     order: 1
@@ -44,7 +45,7 @@ const BANKING_ACTIONS = {
     description: 'Transfer to other diBoaS users',
     icon: Send,
     color: 'bg-purple-100 text-purple-800 border-purple-200',
-    route: '/category/banking/send',
+    route: SECURE_ROUTES.APP.BANKING_SEND,
     highlighted: false,
     methods: ['diBoaS Username', 'Email'],
     order: 2
@@ -55,7 +56,7 @@ const BANKING_ACTIONS = {
     description: 'Send money to your bank or external wallet',
     icon: ArrowUpRight,
     color: 'bg-blue-100 text-blue-800 border-blue-200',
-    route: '/category/banking/withdraw',
+    route: SECURE_ROUTES.APP.BANKING_WITHDRAW,
     highlighted: false,
     methods: ['Bank Account', 'External Wallet'],
     order: 3
@@ -155,7 +156,7 @@ export default function BankingCategory() {
   }
 
   const handleBackClick = () => {
-    navigate('/app')
+    navigate(SECURE_ROUTES.APP.DASHBOARD)
   }
 
   return (

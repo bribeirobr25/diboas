@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button.jsx'
 import { Loader2, CheckCircle, DollarSign, ArrowRight, CreditCard, Wallet, Send, TrendingUp, TrendingDown, ArrowDownLeft, ArrowUpRight, XCircle, Clock, Shield } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTransactionProgress } from '../../hooks/useTransactionStatus.js'
+import { getDashboardPath } from '../../utils/secureRouting.js'
 import { TRANSACTION_STATUS } from '../../services/transactions/TransactionStatusService.js'
 import TransactionErrorHandler from './TransactionErrorHandler.jsx'
 import diBoaSLogo from '../../assets/diboas-logo.png'
@@ -152,7 +153,7 @@ export default function TransactionProgressScreen({
       
       const timer = setTimeout(() => {
         // Auto-navigate back to dashboard after 3 seconds
-        navigate('/app')
+        navigate(getDashboardPath())
       }, 3000)
       
       setFinalStatusTimer(timer)
@@ -468,7 +469,7 @@ export default function TransactionProgressScreen({
               className="w-full mt-4"
               onClick={() => {
                 if (finalStatusTimer) clearTimeout(finalStatusTimer)
-                navigate('/app')
+                navigate(getDashboardPath())
               }}
             >
               Back to Dashboard Now

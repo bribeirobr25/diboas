@@ -15,17 +15,18 @@ import {
   SECURITY_EVENT_TYPES 
 } from '../../security/SecurityManager.js'
 import { checkTransactionRateLimit } from '../../utils/advancedRateLimiter.js'
-import { centralizedFeeCalculator } from '../../utils/feeCalculations.js'
+import { FeeCalculationService } from '../../domains/fee/services/FeeCalculationService.js'
+import { mockupFeeProviderService } from '../fees/MockupFeeProviderService.js'
 
 export class TransactionEngine {
-  constructor() {
+  constructor(eventBus = null) {
     this.walletManager = new MultiWalletManager()
     this.integrationManager = null
     this.activeTransactions = new Map()
     this.transactionHistory = new Map()
     
-    // Use centralized fee calculator
-    this.feeCalculator = centralizedFeeCalculator
+    // Initialize domain service for fee calculation
+    this.feeCalculationService = new FeeCalculationService(mockupFeeProviderService, eventBus)
 
     this.minimumAmounts = {
       'add': 10.0,
@@ -491,14 +492,24 @@ export class TransactionEngine {
     // Determine chains from routing plan
     const chains = [routingPlan.fromChain, routingPlan.toChain].filter(Boolean)
     
-    // Use centralized fee calculator
-    const fees = this.feeCalculator.calculateFees({
+    // Use domain service for fee calculation
+    const feeStructure = await this.feeCalculationService.calculateTransactionFees({
       type,
       amount,
       asset,
       paymentMethod,
       chains
     })
+
+    // Convert to legacy format for compatibility
+    const fees = {
+      diBoaS: feeStructure.getPlatformFee().amount.amount,
+      network: feeStructure.getNetworkFee().amount.amount,
+      provider: feeStructure.getProviderFee().amount.amount,
+      dex: feeStructure.getDexFee().amount.amount,
+      defi: feeStructure.getDefiFee().amount.amount,
+      total: feeStructure.getTotal().amount
+    }
 
     // Add routing fees for cross-chain operations if needed
     if (routingPlan.needsRouting) {

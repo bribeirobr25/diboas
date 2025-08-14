@@ -109,6 +109,7 @@ class FinancialErrorBoundary extends React.Component {
 
   handleGoHome = () => {
     // Navigate to safe state (dashboard)
+    // Using window.location.href for error boundary recovery
     window.location.href = '/app'
   }
 

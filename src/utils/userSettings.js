@@ -27,22 +27,10 @@ class UserSettingsManager {
     this.settings = await this.loadSettings()
   }
 
-  // Load settings from modernized localStorage
+  // Load settings from modern storage
   async loadSettings() {
     try {
-      // Try modern storage first, fallback to legacy
-      let storedSettings = await storage.getUserSettings('global')
-      
-      // Legacy fallback
-      if (!storedSettings) {
-        const legacySettings = localStorage.getItem(SETTINGS_KEY)
-        if (legacySettings) {
-          storedSettings = JSON.parse(legacySettings)
-          // Migrate to modern storage
-          await storage.setUserSettings('global', storedSettings)
-          // Keep legacy for compatibility during transition
-        }
-      }
+      const storedSettings = await storage.getUserSettings('global')
       
       if (storedSettings) {
         return { ...defaultSettings, ...storedSettings }

@@ -153,10 +153,8 @@ export const useWalletBalance = () => {
     }
   }, [])
 
-  // Initialize balance on mount
-  useEffect(() => {
-    getBalance()
-  }, [getBalance])
+  // Note: Balance is already initialized in the first useEffect via dataManager.getBalance()
+  // No need to call getBalance() again since we're already subscribing to balance updates
 
   return {
     balance,

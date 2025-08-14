@@ -205,6 +205,11 @@ export class SecurityManager {
       ]
 
       securityHeaders.forEach(header => {
+        // Skip X-Frame-Options for meta tags as they don't work and cause warnings
+        if (header.name === 'X-Frame-Options') {
+          return
+        }
+        
         let meta = document.querySelector(`meta[http-equiv="${header.name}"]`)
         if (!meta) {
           meta = document.createElement('meta')

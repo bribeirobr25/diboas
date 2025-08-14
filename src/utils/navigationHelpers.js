@@ -16,46 +16,35 @@ import { getApiConfig } from '../config/environments.js'
  * Common navigation paths used throughout the app
  * Using RESTful routing structure for better organization
  */
+import { SECURE_ROUTES } from './secureRouting.js'
+
+// Consistent navigation paths (same in dev and production)
 export const NAVIGATION_PATHS = {
   HOME: '/',
   AUTH: '/auth',
-  APP: '/app',
+  DASHBOARD: '/app',  // Keep dashboard at /app
   ACCOUNT: '/account',
   
-  // Category routes
+  // Category routes - Consistent across environments
   CATEGORIES: {
-    BANKING: '/category/banking',
-    INVESTMENT: '/category/investment',
-    YIELD: '/category/yield'
+    BANKING: '/banking',
+    INVESTMENT: '/investing',
+    YIELD: '/strategy'
   },
   
   // Transaction routes - Category-based structure
   TRANSACTIONS: {
-    // Banking transactions
-    ADD: '/category/banking/add',
-    SEND: '/category/banking/send', 
-    RECEIVE: '/category/banking/receive',
-    WITHDRAW: '/category/banking/withdraw',
+    // Banking transactions - Consistent paths
+    ADD: '/banking/deposit',
+    SEND: '/banking/transfer', 
+    RECEIVE: '/banking',
+    WITHDRAW: '/banking/withdraw',
     
-    // Investment transactions
-    BUY: '/category/investment/buy',
-    SELL: '/category/investment/sell',
+    // Investment transactions - Consistent paths
+    BUY: '/investing/buy',
+    SELL: '/investing/sell',
     
-    // Legacy paths for backward compatibility
-    LEGACY: {
-      ADD: '/add',
-      SEND: '/send', 
-      RECEIVE: '/receive',
-      BUY: '/buy',
-      SELL: '/sell',
-      WITHDRAW: '/withdraw',
-      INVEST: '/invest'
-    }
-  },
-  
-  // Legacy support (will be removed)
-  TRANSACTION: '/transaction',
-  TRANSACTION_WITH_TYPE: (type) => `/transaction?type=${type}`
+  }
 }
 
 /**
@@ -146,8 +135,8 @@ export const getAppBaseUrl = () => {
 /**
  * Navigate to a different subdomain with optional path
  */
-export const navigateToApp = (path = '/app') => {
-  navigateToSubdomain(SUBDOMAINS.APP, path)
+export const navigateToDapp = (path = '/') => {
+  navigateToSubdomain(SUBDOMAINS.DAPP, path)
 }
 
 export const navigateToLanding = (path = '/') => {
@@ -165,8 +154,8 @@ export const navigateToDocs = (path = '/') => {
 /**
  * Build URL for cross-subdomain navigation
  */
-export const buildAppUrl = (path) => {
-  return buildSubdomainUrl(SUBDOMAINS.APP, path)
+export const buildDappUrl = (path) => {
+  return buildSubdomainUrl(SUBDOMAINS.DAPP, path)
 }
 
 export const buildLandingUrl = (path) => {
@@ -180,8 +169,8 @@ export const buildDocsUrl = (path) => {
 /**
  * Check current subdomain context
  */
-export const isOnAppSubdomain = () => {
-  return detectCurrentSubdomain() === SUBDOMAINS.APP
+export const isOnDappSubdomain = () => {
+  return detectCurrentSubdomain() === SUBDOMAINS.DAPP
 }
 
 export const isOnLandingSubdomain = () => {
@@ -195,8 +184,8 @@ export function createSubdomainAwareTransactionNavigator(navigate) {
   return (transactionType) => {
     const currentSubdomain = detectCurrentSubdomain()
     
-    // All transaction routes should be on app subdomain
-    if (currentSubdomain !== SUBDOMAINS.APP) {
+    // All transaction routes should be on dapp subdomain
+    if (currentSubdomain !== SUBDOMAINS.DAPP) {
       const routeMap = {
         [TRANSACTION_TYPES.ADD]: NAVIGATION_PATHS.TRANSACTIONS.ADD,
         [TRANSACTION_TYPES.SEND]: NAVIGATION_PATHS.TRANSACTIONS.SEND,
@@ -210,9 +199,9 @@ export function createSubdomainAwareTransactionNavigator(navigate) {
       }
       
       const route = routeMap[transactionType] || NAVIGATION_PATHS.TRANSACTION_WITH_TYPE(transactionType)
-      navigateToSubdomain(SUBDOMAINS.APP, route)
+      navigateToSubdomain(SUBDOMAINS.DAPP, route)
     } else {
-      // Already on app subdomain, use regular navigation
+      // Already on dapp subdomain, use regular navigation
       const transactionNavigator = createTransactionNavigator(navigate)
       transactionNavigator(transactionType)
     }

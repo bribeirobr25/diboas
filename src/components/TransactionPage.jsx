@@ -37,7 +37,7 @@ export default function TransactionPage({ transactionType: propTransactionType, 
   const transactionId = urlSearchParams.get('id')
   const isViewingTransaction = !!transactionId
   
-  // Support both prop-based routing (new RESTful) and query parameter routing (legacy)
+  // Support both prop and query parameter routing
   const initialTransactionType = propTransactionType || urlSearchParams.get('type') || 'add'
   
   // Get asset from URL parameters (for buy/sell transactions from investment category)
@@ -56,7 +56,7 @@ export default function TransactionPage({ transactionType: propTransactionType, 
     if (propTransactionType && propTransactionType !== currentTransactionType) {
       setCurrentTransactionType(propTransactionType)
     }
-  }, [propTransactionType, currentTransactionType])
+  }, [propTransactionType])
 
   // Ensure fiat-only transactions always use USD and Send uses correct payment method
   useEffect(() => {
@@ -449,19 +449,10 @@ export default function TransactionPage({ transactionType: propTransactionType, 
       }
       
       calculateTransactionFees(feeParams)
-      
-      // Validate transaction
-      validateTransactionInput({
-        type: currentTransactionType,
-        amount: debouncedTransactionAmount,
-        recipient: recipientWalletAddress,
-        asset: selectedCryptocurrencyAsset,
-        paymentMethod: chosenPaymentMethod
-      })
     }
-  }, [debouncedTransactionAmount, currentTransactionType, selectedCryptocurrencyAsset, chosenPaymentMethod, recipientWalletAddress, urlSearchParams, currentWalletBalance])
+  }, [debouncedTransactionAmount, currentTransactionType, selectedCryptocurrencyAsset, chosenPaymentMethod, recipientWalletAddress])
   
-  // Additional validation when balance changes or form loads
+  // Validate transaction inputs when relevant values change
   useEffect(() => {
     if (transactionAmountInput && parseFloat(transactionAmountInput) > 0) {
       validateTransactionInput({
@@ -472,20 +463,7 @@ export default function TransactionPage({ transactionType: propTransactionType, 
         paymentMethod: chosenPaymentMethod
       })
     }
-  }, [currentWalletBalance, transactionAmountInput, currentTransactionType, recipientWalletAddress, selectedCryptocurrencyAsset, chosenPaymentMethod])
-  
-  // Initial validation on component mount and transaction type change
-  useEffect(() => {
-    if (transactionAmountInput) {
-      validateTransactionInput({
-        type: currentTransactionType,
-        amount: transactionAmountInput,
-        recipient: recipientWalletAddress,
-        asset: selectedCryptocurrencyAsset,
-        paymentMethod: chosenPaymentMethod
-      })
-    }
-  }, [currentTransactionType, transactionAmountInput, recipientWalletAddress, selectedCryptocurrencyAsset, chosenPaymentMethod])
+  }, [transactionAmountInput, currentTransactionType, recipientWalletAddress, selectedCryptocurrencyAsset, chosenPaymentMethod])
 
   // Show transaction details page if viewing a specific transaction
   if (isViewingTransaction) {
@@ -541,9 +519,9 @@ export default function TransactionPage({ transactionType: propTransactionType, 
         title="Transaction"
         description="Send, receive, and manage your finances"
         showBackButton={true}
-        backTo={category === 'banking' ? '/category/banking' : 
-               category === 'investment' ? '/category/investment' : 
-               category === 'yield' ? '/category/yield' : '/app'}
+        backTo={category === 'banking' ? '/banking' : 
+               category === 'investment' ? '/investing' : 
+               category === 'yield' ? '/strategy' : '/'}
       />
 
       <div className="page-container-wide">

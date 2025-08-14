@@ -19,14 +19,59 @@ This is the category allowing users to create, start/launch and stop Goal Strate
 
 ### Balance Structure
 - **Total Balance**: Available Balance + Invested Balance + Strategy Balance
-- **Available Balance**: USDC only (liquid funds ready for spending)
-- **Invested Balance**: All non-USDC assets (BTC, ETH, SOL, SUI, Tokenized Gold, Stocks, Goal Strategies)
-- **Strategy Balance**: All non-USDC assets used inside Goal Strategy and connected to DeFi platforms including the Yield and PNL information
+- **Available Balance**: USDC only on Solana chain (liquid funds ready for spending)
+- **Invested Balance**: Physical assets held in non-custodial wallets (BTC, ETH, SOL, SUI, Tokenized Gold, Stocks) - excludes USDC
+- **Strategy Balance**: Virtual tracking of funds deployed in active DeFi Goal Strategies with live P&L updates
 
 ### Balance Categories
-- **Available Amount**: USDC on Solana chain that can be used for sends, withdrawals, buy assets and launch Goal Strategies
-- **Invested Amount**: value of all cryptocurrency and tokenized assets bought by the user. In this case should also exist an Asset Tracking
-- **Strategy Amount**: value of all launched Goal Strategy including updating Yield and PNL. In this case should also exist an Strategy Tracking
+
+#### Available Balance
+- **Asset**: USDC on Solana chain only
+- **Purpose**: Liquid funds for sends, withdrawals, buying assets, and launching Goal Strategies
+- **Storage**: User's non-custodial Solana wallet
+- **Updates**: Real-time with transaction completion
+
+#### Invested Balance  
+- **Assets**: BTC, ETH, SOL, SUI, and tokenized assets (Gold, Stocks, Real Estate)
+- **Purpose**: Physical cryptocurrency and tokenized assets owned by the user
+- **Storage**: User's non-custodial wallets across 4 supported chains (BTC, ETH, SOL, SUI)
+- **Updates**: Direct reflection of actual wallet holdings
+- **Asset Tracking**: Individual asset amounts and FIAT values tracked separately
+- **Exclusion**: USDC is never part of Invested Balance (always in Available Balance)
+
+#### Strategy Balance
+- **Nature**: Virtual balance tracking, not physical asset storage
+- **Purpose**: Monitor funds allocated to active DeFi Goal Strategies
+- **Initial Value**: Amount originally moved from Available Balance when launching strategy
+- **Updates**: Live P&L updates from 3rd party DeFi providers showing gains/losses
+- **Strategy Tracking**: Individual strategy performance, yields, and current values
+- **Settlement**: When strategy is stopped, final amount (including P&L) moves to Available Balance
+
+## Wallet Architecture & Balance Implementation
+
+### Non-Custodial Wallet Foundation
+When users sign up, **4 non-custodial wallets are automatically created** to support different blockchain networks:
+- **Solana Wallet**: Stores USDC and SOL (gas fees)
+- **Bitcoin Wallet**: Stores BTC and USDT assets
+- **Ethereum Layer 1 Wallet**: Stores ETH, USDT, and USDC assets
+- **Sui Wallet**: Stores SUI, USDT, and USDC assets
+
+### Virtual Balance Representation
+The diBoaS balance categories are **virtual UI representations** of what's actually stored in the real non-custodial wallets:
+
+- **Available Balance**: Virtual representation of USDC amount and USD value in the Solana wallet only
+- **Invested Balance**: Virtual representation of all non-USDC assets across all 4 wallets with their USD values
+- **Strategy Balance**: Virtual tracking of assets allocated to 3rd party DeFi platforms with live P&L updates
+
+### Asset-to-Chain Assignment
+Each asset has inherent chain information that determines:
+- **Network fees**: Applied based on the asset's native chain
+- **Wallet storage**: Which of the 4 wallets holds the physical asset
+- **Transaction routing**: How swaps and bridges are executed between chains
+
+**Important**: When documentation refers to "sending" or "swapping" between diBoaS balances, these operations actually occur between the user's non-custodial wallets, with balances serving as user-friendly visual representations of the underlying wallet contents.
+
+> **Implementation Improvement Note**: All assets should have explicit chain information metadata to enable automatic network fee calculation and proper wallet routing. This will eliminate manual chain detection and ensure consistent fee application across all transaction types.
 
 ## Transaction Flow
 

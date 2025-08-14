@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { secureNavigationHelper, SECURE_ROUTES } from '../../utils/secureRouting.js'
 import { dataManager } from '../../services/DataManager.js'
 import { assetDataService } from '../../services/assetDataService.js'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
@@ -16,6 +17,7 @@ import {
   TrendingUp,
   TrendingDown,
   ArrowLeft,
+  ArrowRight,
   Bitcoin,
   DollarSign,
   Coins,
@@ -81,7 +83,7 @@ const INVESTMENT_ACTIONS = {
     description: 'Purchase crypto and tokenized assets',
     icon: TrendingUp,
     color: 'bg-green-100 text-green-800',
-    route: '/category/investment/buy',
+    route: SECURE_ROUTES.APP.INVESTING_BUY,
     highlighted: true
   },
   sell: {
@@ -90,7 +92,7 @@ const INVESTMENT_ACTIONS = {
     description: 'Convert assets back to USDC',
     icon: TrendingDown,
     color: 'bg-red-100 text-red-800',
-    route: '/category/investment/sell',
+    route: SECURE_ROUTES.APP.INVESTING_SELL,
     highlighted: false
   }
 }
@@ -239,21 +241,21 @@ export default function InvestmentCategory() {
   }
 
   const handleAssetClick = (asset) => {
-    navigate(`/asset/${asset.symbol}`)
+    secureNavigationHelper.navigateToAsset(asset.symbol, navigate)
   }
 
   const handleBuyClick = (asset, e) => {
     e.stopPropagation()
-    navigate(`/category/investment/buy?asset=${asset.symbol}`)
+    secureNavigationHelper.navigateToBuy(asset.symbol, navigate)
   }
 
   const handleSellClick = (asset, e) => {
     e.stopPropagation()
-    navigate(`/category/investment/sell?asset=${asset.symbol}`)
+    secureNavigationHelper.navigateToSell(asset.symbol, navigate)
   }
 
   const handleBackClick = () => {
-    navigate('/app')
+    navigate(SECURE_ROUTES.APP.DASHBOARD)
   }
 
   // Generate asset list with real-time data
@@ -386,7 +388,37 @@ export default function InvestmentCategory() {
           </Card>
         </div>
 
-        {/* Investment Actions - REMOVED as requested */}
+        {/* Investment Actions */}
+        <div className="investment-category__actions mb-8">
+          <h2 className="investment-category__actions-title text-xl font-semibold text-gray-900 mb-4">
+            Quick Actions
+          </h2>
+          
+          <div className="investment-category__actions-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+            {Object.values(INVESTMENT_ACTIONS).map((action) => (
+              <Card 
+                key={action.id}
+                className={`investment-category__action-card cursor-pointer transition-all hover:shadow-md ${action.highlighted ? 'ring-1 ring-blue-200' : ''}`}
+                onClick={() => handleActionClick(action)}
+              >
+                <CardContent className="flex items-center gap-4 p-4">
+                  <div className={`investment-category__action-icon p-3 rounded-lg ${action.color}`}>
+                    <action.icon className="w-6 h-6" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="investment-category__action-title font-semibold text-gray-900">
+                      {action.title}
+                    </h3>
+                    <p className="investment-category__action-description text-sm text-gray-600">
+                      {action.description}
+                    </p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
 
         {/* Asset Categories */}
         <div className="investment-category__categories mb-8">

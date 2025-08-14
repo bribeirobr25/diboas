@@ -58,7 +58,18 @@ export default defineConfig({
         /test-utils/
       ],
       input: {
-        main: './index.html'
+        // Main landing page (diboas.com)
+        main: './index.html',
+        
+        // Subdomain-specific HTML entry points for optimal bundling
+        dapp: './dapp.html',
+        b2b: './b2b.html',
+        learn: './learn.html',
+        
+        // Additional subdomain entry points (can be added as needed)
+        // docs: './docs.html',
+        // investor: './investor.html', 
+        // partners: './partners.html'
       },
       output: {
         // Enhanced chunk naming for better caching
@@ -82,6 +93,36 @@ export default defineConfig({
           return 'assets/[name]-[hash][extname]'
         },
         manualChunks: (id) => {
+          // SUBDOMAIN-SPECIFIC CHUNKING: Create subdomain-specific bundles for optimal loading
+          if (id.includes('src/components/LandingPage.jsx') || 
+              id.includes('src/utils/seoUtils.js') && id.includes('home')) {
+            return 'landing-page'
+          }
+          if (id.includes('src/components/AppDashboard.jsx') || 
+              id.includes('src/components/categories/') ||
+              id.includes('src/hooks/transactions/')) {
+            return 'dapp-core'
+          }
+          if (id.includes('src/components/subdomains/B2BPage.jsx')) {
+            return 'b2b-page'
+          }
+          if (id.includes('src/components/subdomains/DocsPage.jsx')) {
+            return 'docs-page'
+          }
+          if (id.includes('src/components/subdomains/LearnPage.jsx')) {
+            return 'learn-page'
+          }
+          if (id.includes('src/components/subdomains/InvestorPage.jsx')) {
+            return 'investor-page'
+          }
+          if (id.includes('src/components/subdomains/PartnersPage.jsx')) {
+            return 'partners-page'
+          }
+          if (id.includes('src/components/AuthPage.jsx') || 
+              id.includes('src/hooks/useAuthentication.js')) {
+            return 'auth-page'
+          }
+          
           // ENHANCED MICRO-CHUNKING: Split vendor into smaller pieces for better caching
           if (id.includes('node_modules/react-dom')) {
             return 'vendor-react-dom'

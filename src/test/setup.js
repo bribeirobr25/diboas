@@ -102,11 +102,42 @@ global.URL = global.URL || {}
 global.URL.createObjectURL = global.URL.createObjectURL || vi.fn(() => 'mock-url')
 global.URL.revokeObjectURL = global.URL.revokeObjectURL || vi.fn()
 
-// Mock navigator.clipboard
-Object.defineProperty(navigator, 'clipboard', {
-  value: {
-    writeText: vi.fn(() => Promise.resolve()),
-    readText: vi.fn(() => Promise.resolve(''))
-  },
-  writable: true
+// Mock navigator.clipboard - make it configurable to avoid redefinition errors
+if (!navigator.clipboard) {
+  Object.defineProperty(navigator, 'clipboard', {
+    value: {
+      writeText: vi.fn(() => Promise.resolve()),
+      readText: vi.fn(() => Promise.resolve(''))
+    },
+    writable: true,
+    configurable: true
+  })
+}
+
+// Mock HTMLCanvasElement.getContext for fingerprinting
+HTMLCanvasElement.prototype.getContext = vi.fn(function(contextType) {
+  if (contextType === '2d') {
+    return {
+      fillRect: vi.fn(),
+      clearRect: vi.fn(),
+      getImageData: vi.fn(() => ({ data: new Uint8ClampedArray(4) })),
+      putImageData: vi.fn(),
+      createImageData: vi.fn(() => ({ data: new Uint8ClampedArray(4) })),
+      setTransform: vi.fn(),
+      drawImage: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      textBaseline: 'alphabetic',
+      font: '10px sans-serif',
+      fillText: vi.fn(),
+      measureText: vi.fn(() => ({ width: 0 }))
+    }
+  }
+  return null
 })
+
+// Mock toDataURL
+HTMLCanvasElement.prototype.toDataURL = vi.fn(() => 'data:image/png;base64,mock-canvas-data')

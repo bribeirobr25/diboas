@@ -5,14 +5,16 @@
  */
 
 import logger from '../../utils/logger'
-import { centralizedFeeCalculator } from '../../utils/feeCalculations.js'
+import { FeeCalculationService } from '../../domains/fee/services/FeeCalculationService.js'
+import { mockupFeeProviderService } from '../fees/MockupFeeProviderService.js'
 
 export class StrategyLifecycleManager {
-  constructor() {
+  constructor(eventBus = null) {
     this.activeStrategies = new Map()
     this.strategyHistory = new Map()
     this.performanceMetrics = new Map()
     this.eventHandlers = new Map()
+    this.feeCalculationService = new FeeCalculationService(mockupFeeProviderService, eventBus)
   }
 
   /**
@@ -73,12 +75,16 @@ export class StrategyLifecycleManager {
       // Calculate final performance
       const finalPerformance = this.calculateFinalPerformance(strategy)
       
-      // Calculate stop fees
-      const stopFees = centralizedFeeCalculator.calculateFees({
+      // Calculate stop fees using domain service
+      const feeStructure = await this.feeCalculationService.calculateTransactionFees({
         type: 'stop_strategy',
         amount: finalPerformance.currentValue,
         chains: [strategy.selectedStrategy.chain]
       })
+      
+      const stopFees = {
+        total: feeStructure.getTotal().amount
+      }
 
       // Update strategy status
       strategy.status = 'stopped'
@@ -186,12 +192,16 @@ export class StrategyLifecycleManager {
         return null
       }
 
-      // Calculate contribution fees
-      const contributionFees = centralizedFeeCalculator.calculateFees({
+      // Calculate contribution fees using domain service
+      const feeStructure = await this.feeCalculationService.calculateTransactionFees({
         type: 'start_strategy',
         amount: strategy.recurringAmount,
         chains: [strategy.selectedStrategy.chain]
       })
+      
+      const contributionFees = {
+        total: feeStructure.getTotal().amount
+      }
 
       // Update strategy
       strategy.performance.totalContributions += strategy.recurringAmount

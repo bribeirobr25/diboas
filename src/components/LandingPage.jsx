@@ -74,8 +74,11 @@ export default function LandingPage() {
                 <a href="#how-it-works" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
                   How it Works
                 </a>
-                <a href="#learn" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                <a href="https://learn.diboas.com" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
                   Learn
+                </a>
+                <a href="https://docs.diboas.com" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                  Docs
                 </a>
                 <Button 
                   className="get-started-button"
@@ -108,8 +111,11 @@ export default function LandingPage() {
               <a href="#how-it-works" className="text-gray-600 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium">
                 How it Works
               </a>
-              <a href="#learn" className="text-gray-600 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium">
+              <a href="https://learn.diboas.com" className="text-gray-600 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium">
                 Learn
+              </a>
+              <a href="https://docs.diboas.com" className="text-gray-600 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium">
+                Docs
               </a>
               <Button 
                 className="diboas-button w-full mt-2"
@@ -499,8 +505,22 @@ export default function LandingPage() {
               Get Started Now
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600 text-lg px-8 py-4">
-              Contact Sales
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="border-white text-white hover:bg-white hover:text-blue-600 text-lg px-8 py-4"
+              onClick={() => {
+                const b2bUrl = import.meta.env.VITE_B2B_URL || 'https://b2b.diboas.com'
+                if (b2bUrl.includes('localhost') || b2bUrl.includes('127.0.0.1')) {
+                  navigationHelper('/about')
+                } else {
+                  // For external URLs, we need to use window.location
+                  // React Router can't handle external domain navigation
+                  window.location.href = b2bUrl
+                }
+              }}
+            >
+              Business Solutions
             </Button>
           </div>
         </div>
@@ -533,7 +553,7 @@ export default function LandingPage() {
               <ul className="space-y-2 text-gray-400">
                 <li><a href="#" className="hover:text-white transition-colors">Features</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Security</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">API</a></li>
+                <li><a href="https://docs.diboas.com/api" className="hover:text-white transition-colors">API</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Pricing</a></li>
               </ul>
             </div>
@@ -541,10 +561,10 @@ export default function LandingPage() {
             <div>
               <h4 className="font-semibold mb-4">Learn</h4>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Education Center</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Tutorials</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Webinars</a></li>
+                <li><a href="https://learn.diboas.com" className="hover:text-white transition-colors">Education Center</a></li>
+                <li><a href="https://learn.diboas.com/blog" className="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="https://learn.diboas.com/tutorials" className="hover:text-white transition-colors">Tutorials</a></li>
+                <li><a href="https://learn.diboas.com/webinars" className="hover:text-white transition-colors">Webinars</a></li>
               </ul>
             </div>
             

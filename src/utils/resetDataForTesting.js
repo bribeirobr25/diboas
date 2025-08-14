@@ -113,21 +113,6 @@ function clearCorruptedData() {
   return clearedCount
 }
 
-/**
- * Development helper to reset data from browser console
- */
-if (typeof window !== 'undefined') {
-  window.resetDiBoaSData = resetToCleanState
-  window.checkCleanState = isCleanState
-  window.addDemoData = addDemoData
-  window.clearCorruptedData = clearCorruptedData
-  
-  logger.debug('🛠️ Development helpers available:')
-  logger.debug('- window.resetDiBoaSData() - Reset to clean state')
-  logger.debug('- window.checkCleanState() - Check if data is clean')
-  logger.debug('- window.addDemoData() - Demo data disabled, users start with $0')
-  logger.debug('- window.clearCorruptedData() - Clear corrupted localStorage entries')
-}
 
 export default {
   resetToCleanState,

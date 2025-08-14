@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>diBoaS - OneFi Platform</title>
+    
+    <!-- Subdomain-specific preloads -->
+    <link rel="modulepreload" href="/chunks/dapp-core-[hash].js" as="script" crossorigin>
+    <link rel="modulepreload" href="/chunks/vendor-react-core-[hash].js" as="script" crossorigin>
+    <link rel="modulepreload" href="/chunks/vendor-react-dom-[hash].js" as="script" crossorigin>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Unified finance platform - traditional banking, crypto, and DeFi in one secure app">
+    <meta name="keywords" content="finance app, banking, cryptocurrency, defi, investment, portfolio">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="diBoaS">
+    
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.diboas.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://cdn.diboas.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.diboas.com wss://ws.diboas.com;">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="same-origin">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/entries/dapp.jsx"></script>
+  </body>
+</html>

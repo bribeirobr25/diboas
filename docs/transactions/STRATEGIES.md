@@ -33,12 +33,38 @@ Portfolio Overview → Template Selection → Risk/Timeline Config → Active Ma
 **Provider**: 3rd party DEX platforms + 3rd party DeFi platforms (Aave, Compound, Uniswap, DeFi Tuna, etc.)
 
 ### Available Templates
-- **Emergency Fund**: Conservative stablecoin lending (8-12% APY, Low Risk)
-- **Free Coffee**: Short-term yield farming for daily expenses (9-15% APY, Low Risk)  
-- **Dream Vacation**: Balanced liquidity pools (12-18% APY, Medium Risk)
-- **New Car**: Growth-oriented protocols (12-18% APY, Medium Risk)
-- **Home Down Payment**: Diversified DeFi strategies (15-27% APY, High Risk)
-- **Education Fund**: Steady growth protocols (12-18% APY, Medium Risk)
+
+Each strategy template has a **predefined blockchain** that determines network fees, DEX fees, and DeFi provider fees:
+
+- **Emergency Fund**: Conservative stablecoin lending (8-12% APY, Low Risk) - **Solana Chain**
+- **Free Coffee**: Short-term yield farming for daily expenses (9-15% APY, Low Risk) - **Solana Chain**
+- **Dream Vacation**: Balanced liquidity pools (12-18% APY, Medium Risk) - **Ethereum Layer 1**
+- **New Car**: Growth-oriented protocols (12-18% APY, Medium Risk) - **Sui Chain**
+- **Home Down Payment**: Diversified DeFi strategies on single chain (15-27% APY, High Risk) - **Ethereum Layer 1**
+- **Education Fund**: Steady growth protocols (12-18% APY, Medium Risk) - **Bitcoin Chain**
+
+### Strategy Chain Architecture
+
+#### Single-Chain Strategy Design
+- **Each strategy operates on exactly one blockchain** (no multi-chain strategies)
+- **Chain selection is predetermined** per template (users cannot change the chain)
+- **Fee calculation is automatic** based on the strategy's assigned chain
+- **Asset conversion handled automatically** if user's assets are on different chains
+
+#### Chain-Specific Fee Application
+When launching or stopping a strategy, fees are applied based on the strategy's predefined chain:
+
+| Strategy Chain | Network Fee | DEX Fee | DeFi Fee |
+|---------------|-------------|---------|-----------|
+| **Solana** | 0.0001% | 0% | 0.7% |
+| **Sui** | 0.0005% | 0.8% | 0.9% |
+| **Ethereum Layer 1** | 0.5% | 0.8% | 1.2% |
+| **Bitcoin** | 1% | 0.8% | 1.5% |
+
+#### Fee Transparency in UI
+- **Step 5 (Strategy Selection)**: Shows exact fees based on selected strategy's chain
+- **Step 6 (Review and Launch)**: Displays complete fee breakdown with chain information
+- **Strategy Management**: Active strategies show their operating chain and associated fee structure
 
 ### Payment Methods
 - **Only On-Chain**: diBoaS Wallet (automatically selected, no user selection needed)
@@ -90,13 +116,14 @@ After the strategy is launched it shows with a running badge at the Yield page w
 When stopping a strategy the running badge should be removed from the strategy at the Yield page
 
 ### Technical Details
-- **Template Customization**: Users can modify all template parameters
-- **Chain - Network Detection**: Based on selected strategy's DeFi protocols
-- **Supported Assets**: BTC, ETH Layer 1, SOL, SUI native networks
+- **Template Customization**: Users can modify strategy parameters (name, image, investment plan, goals)
+- **Chain Assignment**: Each template has a predefined blockchain (cannot be changed by users)
+- **Supported Chains**: BTC, ETH Layer 1, SOL, SUI networks
 - **Minimum Investment**: $10
 - **Validation**: Requires sufficient balance verification for On-Chain payments
 - **KYC**: not applicable
 - **Balance Check**: Real-time validation against available balance
+- **Cross-Chain Handling**: If user's funds are on different chains, automatic conversion occurs before strategy deployment
 - **Risk Level Configuration**:
   - **Conservative**: 8-12% APY, Stablecoin staking, low-risk lending
   - **Moderate**: 12-18% APY, Liquidity pools, yield farming
@@ -108,14 +135,17 @@ When stopping a strategy the running badge should be removed from the strategy a
 - **Ethereum Specific Case**: Currently supporting ETH Layer 1 only
 
 ### Fee Structure
-- **diBoaS fee**: 0.09% of transaction amount
-- **Network fee**: Based on selected strategy's primary chain (same as buy transaction)
-- **DEX fee**: From DEX providers (same as buy transactions)
-- **DeFi fee**: From DeFi providers (mockup):
-  - 0.7% - For Solana providers
-  - 0.9% - For Sui providers
-  - 1.2% - For Ethereum Layer 1 providers
-  - 1.5% - For Bitcoin providers
+- **diBoaS fee**: 0.09% of fiat transaction amount
+- **Network fee**: Based on strategy's predefined chain:
+  - BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%
+- **DEX fee**: For On-Chain transactions:
+  - 0.8% for BTC, ETH, SUI chains
+  - 0% for SOL chain
+- **DeFi fee**: Based on strategy's predefined chain:
+  - 0.7% - For Solana strategies
+  - 0.9% - For Sui strategies
+  - 1.2% - For Ethereum Layer 1 strategies
+  - 1.5% - For Bitcoin strategies
 
 ### Strategy Management Features
 - **Real-time APY Tracking**: Live performance monitoring from DeFi protocols
@@ -148,11 +178,11 @@ When stopping a strategy the running badge should be removed from the strategy a
 - Strategy Balance = current - total strategy value
 
 ### Technical Details
-- **Chain - Network Detection**: Based on strategy's DeFi protocol composition
+- **Chain Processing**: Based on strategy's predefined blockchain (same chain as when launched)
 - **Asset Liquidation**:
-  - Source = Various DeFi protocols (Aave, Compound, Uniswap, etc.)
-  - Destination = USDC on Solana network
-- **Exit Strategy**: Smart liquidation across multiple protocols to minimize slippage
+  - Source = DeFi protocols on strategy's specific chain
+  - Destination = USDC on Solana network (via cross-chain conversion if needed)
+- **Exit Strategy**: Complete strategy liquidation (no partial stops allowed)
 - **Minimum**: Must stop entire strategy
 - **Validation**: 
   - Strategy must be Active status
@@ -163,16 +193,23 @@ When stopping a strategy the running badge should be removed from the strategy a
 - **User Interface**: 
   - Strategy selection from active strategies list
   - Performance summary showing total earned
-  - Fee breakdown before confirmation
+  - Fee breakdown with chain-specific costs before confirmation
   - Final confirmation with strategy performance recap
-- **Processing Time**: Varies by DeFi protocols involved (2-30 minutes)
+- **Processing Time**: 2 seconds (mockup service simulation)
 - **Payment Method**: Automatically uses diBoaS Wallet (hidden from UI)
 
 ### Fee Structure
-- **diBoaS fee**: 0.09% of transaction amount
-- **Network fee**: Based on selected strategy's primary chain (same as sell transaction)
-- **DEX fee**: From DEX providers (same as sell transactions)
-- **DeFi fee**: From DeFi providers (same as start/launch transaction)
+- **diBoaS fee**: 0.09% of fiat transaction amount
+- **Network fee**: Based on strategy's predefined chain:
+  - BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%
+- **DEX fee**: For On-Chain transactions:
+  - 0.8% for BTC, ETH, SUI chains
+  - 0% for SOL chain
+- **DeFi fee**: Based on strategy's predefined chain:
+  - 0.7% - For Solana strategies
+  - 0.9% - For Sui strategies
+  - 1.2% - For Ethereum Layer 1 strategies
+  - 1.5% - For Bitcoin strategies
 
 ### Strategy Lifecycle Management
 - **Performance Archive**: Final performance metrics saved to strategy history

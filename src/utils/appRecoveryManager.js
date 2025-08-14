@@ -439,6 +439,8 @@ class AppRecoveryManager {
 
   /**
    * Redirect to home page
+   * Note: Using window.location.href for emergency recovery scenarios
+   * where React Router may not be functioning
    */
   redirectToHome() {
     logger.info('AppRecoveryManager: Redirecting to home')

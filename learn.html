@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>diBoaS Learning Center - Financial Education</title>
+    
+    <!-- Learn-specific preloads -->
+    <link rel="modulepreload" href="/chunks/learn-page-[hash].js" as="script" crossorigin>
+    <link rel="modulepreload" href="/chunks/vendor-react-core-[hash].js" as="script" crossorigin>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Master traditional finance, cryptocurrency, and DeFi with interactive courses, friendly mascots, and gamified learning.">
+    <meta name="keywords" content="financial education, crypto education, defi education, investment education, financial literacy">
+    
+    <!-- Educational structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "diBoaS Learning Center",
+      "description": "Comprehensive financial education platform",
+      "url": "https://learn.diboas.com",
+      "parentOrganization": {
+        "@type": "FinancialService",
+        "name": "diBoaS"
+      }
+    }
+    </script>
+    
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: https://cdn.diboas.com; font-src 'self' https://fonts.gstatic.com; frame-src https://www.youtube.com https://player.vimeo.com;">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/entries/learn.jsx"></script>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useFeatureFlag } from '../../config/featureFlags.js'
 import CategoryCard from './CategoryCard.jsx'
+import { SECURE_ROUTES } from '../../utils/secureRouting.js'
 
 // Category Configuration
 const CATEGORIES = {
@@ -10,7 +11,7 @@ const CATEGORIES = {
     subtitle: 'Banking',
     description: 'Move money in and out of your diBoaS wallet',
     highlight: 'Add Money',
-    route: '/category/banking'
+    route: SECURE_ROUTES.APP.BANKING
   },
   investment: {
     id: 'investment',
@@ -18,7 +19,7 @@ const CATEGORIES = {
     subtitle: 'Invest',
     description: 'Build your portfolio with crypto and tokenized assets',
     highlight: 'Crypto',
-    route: '/category/investment'
+    route: SECURE_ROUTES.APP.INVESTING
   },
   yield: {
     id: 'yield',
@@ -26,7 +27,7 @@ const CATEGORIES = {
     subtitle: 'Yield',
     description: 'Grow your wealth with goal-driven DeFi strategies',
     highlight: 'Emergency Fund',
-    route: '/category/yield'
+    route: SECURE_ROUTES.APP.STRATEGY
   }
 }
 

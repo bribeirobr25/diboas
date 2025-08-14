@@ -1,4 +1,4 @@
-import logger from '../utils/logger'
+import logger from '../utils/logger.js'
 
 /**
  * Subdomain Configuration for diBoaS Platform
@@ -7,16 +7,20 @@ import logger from '../utils/logger'
 
 /**
  * Subdomain types and their purposes
+ * Updated architecture with security-first approach
  */
 export const SUBDOMAINS = {
   WWW: 'www',           // Marketing and landing pages
-  APP: 'app',           // Main application
+  DAPP: 'dapp',         // Main application (decentralized app)
+  B2B: 'b2b',           // Business-to-business platform
   API: 'api',           // API endpoints
-  AUTH: 'auth',         // Authentication services
   DOCS: 'docs',         // Documentation
+  LEARN: 'learn',       // Learning center
+  INVESTOR: 'investor', // Investor relations
+  PARTNERS: 'partners', // Partner portal
   CDN: 'cdn',           // Content delivery
   WS: 'ws',             // WebSocket connections
-  ADMIN: 'admin'        // Administrative interface
+  ADMIN: 'admin'        // Administrative interface (internal only)
 }
 
 /**
@@ -29,13 +33,16 @@ const domainConfigs = {
     protocol: 'http',
     subdomains: {
       [SUBDOMAINS.WWW]: 'localhost:5173',
-      [SUBDOMAINS.APP]: 'localhost:5173',  // Same for development
+      [SUBDOMAINS.DAPP]: 'localhost:5173',     // Same port in dev
+      [SUBDOMAINS.B2B]: 'localhost:5173',      // Same port in dev
       [SUBDOMAINS.API]: 'localhost:3001',
-      [SUBDOMAINS.AUTH]: 'localhost:3002',
-      [SUBDOMAINS.DOCS]: 'localhost:5173',
+      [SUBDOMAINS.DOCS]: 'localhost:5173',     // Same port in dev
+      [SUBDOMAINS.LEARN]: 'localhost:5173',    // Same port in dev
+      [SUBDOMAINS.INVESTOR]: 'localhost:5173', // Same port in dev
+      [SUBDOMAINS.PARTNERS]: 'localhost:5173', // Same port in dev
       [SUBDOMAINS.CDN]: 'localhost:3001',
       [SUBDOMAINS.WS]: 'localhost:3001',
-      [SUBDOMAINS.ADMIN]: 'localhost:5173'
+      [SUBDOMAINS.ADMIN]: 'localhost:5173'     // Same port in dev
     }
   },
   
@@ -44,10 +51,13 @@ const domainConfigs = {
     protocol: 'https',
     subdomains: {
       [SUBDOMAINS.WWW]: 'www.staging.diboas.com',
-      [SUBDOMAINS.APP]: 'app.staging.diboas.com',
+      [SUBDOMAINS.DAPP]: 'dapp.staging.diboas.com',
+      [SUBDOMAINS.B2B]: 'b2b.staging.diboas.com',
       [SUBDOMAINS.API]: 'api.staging.diboas.com',
-      [SUBDOMAINS.AUTH]: 'auth.staging.diboas.com',
       [SUBDOMAINS.DOCS]: 'docs.staging.diboas.com',
+      [SUBDOMAINS.LEARN]: 'learn.staging.diboas.com',
+      [SUBDOMAINS.INVESTOR]: 'investor.staging.diboas.com',
+      [SUBDOMAINS.PARTNERS]: 'partners.staging.diboas.com',
       [SUBDOMAINS.CDN]: 'cdn.staging.diboas.com',
       [SUBDOMAINS.WS]: 'ws.staging.diboas.com',
       [SUBDOMAINS.ADMIN]: 'admin.staging.diboas.com'
@@ -58,14 +68,17 @@ const domainConfigs = {
     baseDomain: 'diboas.com',
     protocol: 'https',
     subdomains: {
-      [SUBDOMAINS.WWW]: 'www.diboas.com',
-      [SUBDOMAINS.APP]: 'app.diboas.com',
-      [SUBDOMAINS.API]: 'api.diboas.com',
-      [SUBDOMAINS.AUTH]: 'auth.diboas.com',
-      [SUBDOMAINS.DOCS]: 'docs.diboas.com',
-      [SUBDOMAINS.CDN]: 'cdn.diboas.com',
-      [SUBDOMAINS.WS]: 'ws.diboas.com',
-      [SUBDOMAINS.ADMIN]: 'admin.diboas.com'
+      [SUBDOMAINS.WWW]: 'diboas.com',                    // Main domain for marketing
+      [SUBDOMAINS.DAPP]: 'dapp.diboas.com',              // Main application
+      [SUBDOMAINS.B2B]: 'b2b.diboas.com',                // Business platform
+      [SUBDOMAINS.API]: 'api.diboas.com',                // API endpoints
+      [SUBDOMAINS.DOCS]: 'docs.diboas.com',              // Documentation
+      [SUBDOMAINS.LEARN]: 'learn.diboas.com',            // Learning center
+      [SUBDOMAINS.INVESTOR]: 'investor.diboas.com',      // Investor relations
+      [SUBDOMAINS.PARTNERS]: 'partners.diboas.com',      // Partner portal
+      [SUBDOMAINS.CDN]: 'cdn.diboas.com',                // Content delivery
+      [SUBDOMAINS.WS]: 'ws.diboas.com',                  // WebSocket
+      [SUBDOMAINS.ADMIN]: 'admin.diboas.com'             // Internal admin
     }
   }
 }
@@ -120,7 +133,7 @@ const getCurrentEnvironment = () => {
  */
 export const detectCurrentSubdomain = () => {
   if (typeof window === 'undefined') {
-    return SUBDOMAINS.APP // Default for SSR
+    return SUBDOMAINS.DAPP // Default for SSR
   }
   
   const hostname = window.location.hostname
@@ -133,26 +146,32 @@ export const detectCurrentSubdomain = () => {
     if (path === '/' || path === '/auth') {
       return SUBDOMAINS.WWW
     }
-    return SUBDOMAINS.APP
+    return SUBDOMAINS.DAPP
   }
   
   // Production/staging subdomain detection
-  if (hostname.startsWith('www.')) {
+  if (hostname.startsWith('www.') || hostname === 'diboas.com') {
     return SUBDOMAINS.WWW
-  } else if (hostname.startsWith('app.')) {
-    return SUBDOMAINS.APP
+  } else if (hostname.startsWith('dapp.')) {
+    return SUBDOMAINS.DAPP
+  } else if (hostname.startsWith('b2b.')) {
+    return SUBDOMAINS.B2B
   } else if (hostname.startsWith('api.')) {
     return SUBDOMAINS.API
-  } else if (hostname.startsWith('auth.')) {
-    return SUBDOMAINS.AUTH
   } else if (hostname.startsWith('docs.')) {
     return SUBDOMAINS.DOCS
+  } else if (hostname.startsWith('learn.')) {
+    return SUBDOMAINS.LEARN
+  } else if (hostname.startsWith('investor.')) {
+    return SUBDOMAINS.INVESTOR
+  } else if (hostname.startsWith('partners.')) {
+    return SUBDOMAINS.PARTNERS
   } else if (hostname.startsWith('admin.')) {
     return SUBDOMAINS.ADMIN
   }
   
-  // Default to app subdomain
-  return SUBDOMAINS.APP
+  // Default to www for marketing
+  return SUBDOMAINS.WWW
 }
 
 /**
@@ -178,8 +197,8 @@ export const buildSubdomainUrl = (subdomain, path = '', environment = null, regi
   const baseUrl = config.subdomains[subdomain]
   
   if (!baseUrl) {
-    logger.warn(`Unknown subdomain: ${subdomain}, falling back to app subdomain`)
-    return buildSubdomainUrl(SUBDOMAINS.APP, path, environment, region)
+    logger.warn(`Unknown subdomain: ${subdomain}, falling back to dapp subdomain`)
+    return buildSubdomainUrl(SUBDOMAINS.DAPP, path, environment, region)
   }
   
   // Add regional suffix if specified
@@ -218,10 +237,32 @@ export const getCurrentSubdomainUrl = () => {
 
 /**
  * Navigate to different subdomain
+ * @param {string} subdomain - Target subdomain
+ * @param {string} path - Optional path
+ * @param {boolean} replace - Whether to replace current history entry
+ * @param {Function} navigate - Optional React Router navigate function
  */
-export const navigateToSubdomain = (subdomain, path = '', replace = false) => {
+export const navigateToSubdomain = (subdomain, path = '', replace = false, navigate = null) => {
   const url = buildSubdomainUrl(subdomain, path)
   
+  // Check if it's the same origin (can use React Router)
+  if (navigate && typeof window !== 'undefined') {
+    try {
+      const currentOrigin = window.location.origin
+      const targetUrl = new URL(url)
+      
+      // If same origin, use React Router
+      if (targetUrl.origin === currentOrigin) {
+        const relativePath = targetUrl.pathname + targetUrl.search + targetUrl.hash
+        navigate(relativePath, { replace })
+        return
+      }
+    } catch (e) {
+      // If URL parsing fails, fall back to window.location
+    }
+  }
+  
+  // For external URLs or when navigate is not available, use window.location
   if (replace) {
     window.location.replace(url)
   } else {
@@ -238,36 +279,63 @@ export const isOnSubdomain = (subdomain) => {
 
 /**
  * Security policies per subdomain
+ * Enhanced security for FinTech application with subdomain-specific policies
  */
 export const getSubdomainSecurityPolicy = (subdomain) => {
   const policies = {
     [SUBDOMAINS.WWW]: {
       csp: {
         'default-src': ["'self'"],
-        'script-src': ["'self'", "'unsafe-inline'", 'https://www.google-analytics.com'],
-        'style-src': ["'self'", "'unsafe-inline'"],
-        'img-src': ["'self'", 'data:', 'https:'],
-        'font-src': ["'self'"],
-        'connect-src': ["'self'", 'https://api.diboas.com']
+        'script-src': ["'self'", "'unsafe-inline'", 'https://www.google-analytics.com', 'https://www.googletagmanager.com'],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https:', 'https://cdn.diboas.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://cdn.diboas.com'],
+        'connect-src': ["'self'", 'https://api.diboas.com', 'https://www.google-analytics.com'],
+        'frame-src': ["'none'"],
+        'object-src': ["'none'"]
       },
       hsts: 'max-age=31536000; includeSubDomains; preload',
       referrerPolicy: 'strict-origin-when-cross-origin'
     },
     
-    [SUBDOMAINS.APP]: {
+    [SUBDOMAINS.DAPP]: {
       csp: {
         'default-src': ["'self'"],
-        'script-src': ["'self'"],
-        'style-src': ["'self'", "'unsafe-inline'"],
+        'script-src': ["'self'", 'https://cdn.diboas.com'],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         'img-src': ["'self'", 'data:', 'https://cdn.diboas.com'],
-        'font-src': ["'self'", 'https://cdn.diboas.com'],
-        'connect-src': ["'self'", 'https://api.diboas.com', 'wss://ws.diboas.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://cdn.diboas.com'],
+        'connect-src': ["'self'", 'https://api.diboas.com', 'wss://ws.diboas.com', 'https://api.coingecko.com'],
         'frame-ancestors': ["'none'"],
-        'base-uri': ["'self'"]
+        'base-uri': ["'self'"],
+        'form-action': ["'self'"],
+        'frame-src': ["'none'"],
+        'object-src': ["'none'"]
       },
       hsts: 'max-age=31536000; includeSubDomains; preload',
       referrerPolicy: 'same-origin',
-      frameOptions: 'DENY'
+      frameOptions: 'DENY',
+      xContentTypeOptions: 'nosniff'
+    },
+    
+    [SUBDOMAINS.B2B]: {
+      csp: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", 'https://cdn.diboas.com'],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https://cdn.diboas.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://cdn.diboas.com'],
+        'connect-src': ["'self'", 'https://api.diboas.com', 'wss://ws.diboas.com'],
+        'frame-ancestors': ["'none'"],
+        'base-uri': ["'self'"],
+        'form-action': ["'self'"],
+        'frame-src': ["'none'"],
+        'object-src': ["'none'"]
+      },
+      hsts: 'max-age=31536000; includeSubDomains; preload',
+      referrerPolicy: 'same-origin',
+      frameOptions: 'DENY',
+      xContentTypeOptions: 'nosniff'
     },
     
     [SUBDOMAINS.API]: {
@@ -277,11 +345,86 @@ export const getSubdomainSecurityPolicy = (subdomain) => {
       },
       hsts: 'max-age=31536000; includeSubDomains; preload',
       referrerPolicy: 'no-referrer',
-      frameOptions: 'DENY'
+      frameOptions: 'DENY',
+      xContentTypeOptions: 'nosniff'
+    },
+    
+    [SUBDOMAINS.DOCS]: {
+      csp: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", "'unsafe-inline'"],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https://cdn.diboas.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com'],
+        'connect-src': ["'self'", 'https://api.diboas.com']
+      },
+      hsts: 'max-age=31536000; includeSubDomains; preload',
+      referrerPolicy: 'strict-origin-when-cross-origin'
+    },
+    
+    [SUBDOMAINS.LEARN]: {
+      csp: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", "'unsafe-inline'", 'https://cdn.diboas.com'],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https:', 'https://cdn.diboas.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com'],
+        'connect-src': ["'self'", 'https://api.diboas.com'],
+        'frame-src': ['https://www.youtube.com', 'https://player.vimeo.com'], // For educational videos
+        'object-src': ["'none'"]
+      },
+      hsts: 'max-age=31536000; includeSubDomains; preload',
+      referrerPolicy: 'strict-origin-when-cross-origin'
+    },
+    
+    [SUBDOMAINS.INVESTOR]: {
+      csp: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", "'unsafe-inline'"],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https://cdn.diboas.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com'],
+        'connect-src': ["'self'", 'https://api.diboas.com'],
+        'object-src': ["'none'"]
+      },
+      hsts: 'max-age=31536000; includeSubDomains; preload',
+      referrerPolicy: 'same-origin'
+    },
+    
+    [SUBDOMAINS.PARTNERS]: {
+      csp: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", "'unsafe-inline'"],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https://cdn.diboas.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com'],
+        'connect-src': ["'self'", 'https://api.diboas.com'],
+        'object-src': ["'none'"]
+      },
+      hsts: 'max-age=31536000; includeSubDomains; preload',
+      referrerPolicy: 'same-origin'
+    },
+    
+    [SUBDOMAINS.ADMIN]: {
+      csp: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'"],
+        'style-src': ["'self'", "'unsafe-inline'"],
+        'img-src': ["'self'", 'data:'],
+        'font-src': ["'self'"],
+        'connect-src': ["'self'", 'https://api.diboas.com'],
+        'frame-ancestors': ["'none'"],
+        'base-uri': ["'self'"],
+        'object-src': ["'none'"]
+      },
+      hsts: 'max-age=31536000; includeSubDomains; preload',
+      referrerPolicy: 'no-referrer',
+      frameOptions: 'DENY',
+      xContentTypeOptions: 'nosniff'
     }
   }
   
-  return policies[subdomain] || policies[SUBDOMAINS.APP]
+  return policies[subdomain] || policies[SUBDOMAINS.DAPP]
 }
 
 /**
@@ -300,7 +443,7 @@ export const getSubdomainPerformanceConfig = (subdomain) => {
       }
     },
     
-    [SUBDOMAINS.APP]: {
+    [SUBDOMAINS.DAPP]: {
       cacheStrategy: 'aggressive',
       serviceWorkerEnabled: true,
       compressionEnabled: true,
@@ -309,6 +452,54 @@ export const getSubdomainPerformanceConfig = (subdomain) => {
         initialBundle: '300KB',
         routeChunks: '150KB',
         totalAssets: '800KB'
+      }
+    },
+    
+    [SUBDOMAINS.B2B]: {
+      cacheStrategy: 'business',
+      serviceWorkerEnabled: true,
+      compressionEnabled: true,
+      cdnEnabled: true,
+      performanceBudget: {
+        initialBundle: '350KB',
+        routeChunks: '180KB',
+        totalAssets: '900KB'
+      }
+    },
+    
+    [SUBDOMAINS.LEARN]: {
+      cacheStrategy: 'educational',
+      serviceWorkerEnabled: true,
+      compressionEnabled: true,
+      cdnEnabled: true,
+      performanceBudget: {
+        initialBundle: '250KB',
+        routeChunks: '120KB',
+        totalAssets: '600KB'
+      }
+    },
+    
+    [SUBDOMAINS.INVESTOR]: {
+      cacheStrategy: 'conservative',
+      serviceWorkerEnabled: true,
+      compressionEnabled: true,
+      cdnEnabled: true,
+      performanceBudget: {
+        initialBundle: '200KB',
+        routeChunks: '100KB',
+        totalAssets: '500KB'
+      }
+    },
+    
+    [SUBDOMAINS.PARTNERS]: {
+      cacheStrategy: 'business',
+      serviceWorkerEnabled: true,
+      compressionEnabled: true,
+      cdnEnabled: true,
+      performanceBudget: {
+        initialBundle: '300KB',
+        routeChunks: '150KB',
+        totalAssets: '700KB'
       }
     },
     
@@ -324,7 +515,7 @@ export const getSubdomainPerformanceConfig = (subdomain) => {
     }
   }
   
-  return configs[subdomain] || configs[SUBDOMAINS.APP]
+  return configs[subdomain] || configs[SUBDOMAINS.DAPP]
 }
 
 /**
@@ -371,8 +562,68 @@ export const initializeSubdomainConfig = () => {
 export const getRouteForSubdomain = (subdomain) => {
   const routes = {
     [SUBDOMAINS.WWW]: ['/', '/auth', '/about', '/contact', '/pricing'],
-    [SUBDOMAINS.APP]: ['/app', '/account', '/category/*', '/transaction', '/yield/*'],
-    [SUBDOMAINS.DOCS]: ['/docs/*', '/api-docs/*'],
+    [SUBDOMAINS.DAPP]: [
+      '/',
+      '/account',
+      '/account/*',
+      '/banking',
+      '/banking/*',
+      '/investing',
+      '/investing/*',
+      '/strategy',
+      '/strategy/*',
+      '/portfolio',
+      '/transactions',
+      '/transactions/*',
+      '/market',
+      '/market/*',
+      '/asset/*',
+      '/app',
+      '/settings'
+    ],
+    [SUBDOMAINS.B2B]: [
+      '/',
+      '/dashboard',
+      '/accounts',
+      '/users',
+      '/analytics',
+      '/settings',
+      '/compliance',
+      '/reports'
+    ],
+    [SUBDOMAINS.DOCS]: [
+      '/',
+      '/api/*',
+      '/guides/*',
+      '/tutorials/*',
+      '/reference/*',
+      '/changelog'
+    ],
+    [SUBDOMAINS.LEARN]: [
+      '/',
+      '/basics/*',
+      '/investing/*',
+      '/crypto/*',
+      '/defi/*',
+      '/courses/*',
+      '/quizzes/*'
+    ],
+    [SUBDOMAINS.INVESTOR]: [
+      '/',
+      '/overview',
+      '/financials',
+      '/reports',
+      '/presentations',
+      '/contact'
+    ],
+    [SUBDOMAINS.PARTNERS]: [
+      '/',
+      '/program',
+      '/resources',
+      '/portal',
+      '/support',
+      '/apply'
+    ],
     [SUBDOMAINS.ADMIN]: ['/admin/*']
   }
   

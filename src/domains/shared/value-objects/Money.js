@@ -34,7 +34,7 @@ export class Money {
   }
 
   get amount() {
-    return this._amount.toNumber() // Convert back to number for compatibility
+    return this._amount.toNumber()
   }
 
   get amountDecimal() {

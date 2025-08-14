@@ -99,27 +99,43 @@ export const usePaymentMethods = (transactionType = 'add') => {
 
   // Get formatted payment methods arrays for different transaction types
   const getFormattedPaymentMethods = useCallback(() => {
-    return {
-      // Standard payment methods (add, withdraw)
-      availablePaymentMethodOptions: paymentMethods.map(method => ({
-        methodId: method.id,
-        displayLabel: method.name,
-        paymentIcon: getPaymentMethodIcon(method.id)
-      })),
+    try {
+      // Defensive check to ensure paymentMethods is always an array
+      const safeMethods = Array.isArray(paymentMethods) ? paymentMethods : []
       
-      // Buy transaction payment methods (includes diBoaS wallet)
-      buyTransactionPaymentMethods: [
-        {
+      return {
+        // Standard payment methods (add, withdraw)
+        availablePaymentMethodOptions: safeMethods.map(method => ({
+          methodId: method?.id || 'unknown',
+          displayLabel: method?.name || 'Unknown Payment Method',
+          paymentIcon: getPaymentMethodIcon(method?.id || 'unknown')
+        })),
+        
+        // Buy transaction payment methods (includes diBoaS wallet)
+        buyTransactionPaymentMethods: [
+          {
+            methodId: 'diboas_wallet',
+            displayLabel: 'diBoaS Wallet',
+            paymentIcon: <Wallet className="w-4 h-4" />
+          },
+          ...safeMethods.filter(method => method?.id !== 'diboas_wallet').map(method => ({
+            methodId: method?.id || 'unknown',
+            displayLabel: method?.name || 'Unknown Payment Method',
+            paymentIcon: getPaymentMethodIcon(method?.id || 'unknown')
+          }))
+        ]
+      }
+    } catch (error) {
+      logger.error('Error in getFormattedPaymentMethods:', error)
+      // Return safe default values if there's any error
+      return {
+        availablePaymentMethodOptions: [],
+        buyTransactionPaymentMethods: [{
           methodId: 'diboas_wallet',
           displayLabel: 'diBoaS Wallet',
           paymentIcon: <Wallet className="w-4 h-4" />
-        },
-        ...paymentMethods.filter(method => method.id !== 'diboas_wallet').map(method => ({
-          methodId: method.id,
-          displayLabel: method.name,
-          paymentIcon: getPaymentMethodIcon(method.id)
-        }))
-      ]
+        }]
+      }
     }
   }, [paymentMethods])
 

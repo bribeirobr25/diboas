@@ -7,6 +7,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { dataManager } from '../../services/DataManager.js'
+import { SECURE_ROUTES } from '../../utils/secureRouting.js'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Button } from '@/components/ui/button.jsx'
 import { Badge } from '@/components/ui/badge.jsx'
@@ -53,15 +54,15 @@ export default function YieldCategory() {
   const [isLoading, setIsLoading] = useState(true)
 
   const handleObjectiveClick = (objective) => {
-    navigate(`/yield/configure?objective=${objective.id}`)
+    navigate(`${SECURE_ROUTES.APP.STRATEGY_MANAGE}?objective=${objective.id}`)
   }
 
   const handleBackClick = () => {
-    navigate('/app')
+    navigate(SECURE_ROUTES.APP.DASHBOARD)
   }
 
   const handleCreateCustom = () => {
-    navigate('/yield/custom')
+    navigate(SECURE_ROUTES.APP.STRATEGY_CREATE)
   }
 
   // Load data from DataManager on component mount

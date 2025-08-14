@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Button } from '@/components/ui/button.jsx'
+import { getDashboardPath } from '../utils/secureRouting.js'
 import { Badge } from '@/components/ui/badge.jsx'
 import logger from '../utils/logger'
 import { useErrorHandler } from '../hooks/useErrorHandler.jsx'
@@ -203,7 +204,7 @@ export default function TransactionDetailsPage({ transactionId: propTransactionI
         <div className="mb-6">
           <Button
             variant="ghost"
-            onClick={() => navigate('/app')}
+            onClick={() => navigate(getDashboardPath())}
             className="flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />

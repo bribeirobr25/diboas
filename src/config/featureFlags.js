@@ -5,7 +5,7 @@
  */
 
 import { getCurrentEnvironment, getCurrentRegion, ENV_TYPES, REGIONS, isProduction } from './environments.js'
-import logger from '../utils/logger'
+import logger from '../utils/logger.js'
 
 /**
  * Feature flag types for different rollout strategies

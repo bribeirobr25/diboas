@@ -160,18 +160,18 @@ export default function StrategyManager() {
     return Math.min(100, (current / target) * 100)
   }
 
-  const formatCurrency = createSafeWrapper(
-    (amount) => {
+  const formatCurrency = (amount) => createSafeWrapper(
+    () => {
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD'
       }).format(amount)
     },
     {
-      context: { action: 'format_currency' },
+      context: { action: 'format_currency', amount },
       fallback: `$${amount?.toFixed(2) || '0.00'}`
     }
-  )
+  )()
 
   const getTimeRemaining = (totalMonths, elapsed) => {
     const remaining = totalMonths - elapsed

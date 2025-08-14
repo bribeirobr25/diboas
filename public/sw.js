@@ -312,7 +312,9 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   
-  const url = event.notification.data?.url || '/app'
+  // Environment-aware default URL for notifications
+  const defaultUrl = self.location.hostname === 'localhost' ? '/app' : '/'
+  const url = event.notification.data?.url || defaultUrl
   
   event.waitUntil(
     clients.matchAll({ type: 'window' })

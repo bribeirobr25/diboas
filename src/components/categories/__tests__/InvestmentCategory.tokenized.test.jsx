@@ -105,7 +105,7 @@ describe('InvestmentCategory - Tokenized Assets', () => {
     const paxgCard = screen.getByText('PAX Gold').closest('.investment-category__asset-card')
     fireEvent.click(paxgCard)
 
-    expect(mockNavigate).toHaveBeenCalledWith('/category/investment/buy?asset=PAXG')
+    expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/\/investing\/buy\?ref=/))
   })
 
   test('navigates to buy page when XAUT is clicked', () => {
@@ -123,7 +123,7 @@ describe('InvestmentCategory - Tokenized Assets', () => {
     const xautCard = screen.getByText('Tether Gold').closest('.investment-category__asset-card')
     fireEvent.click(xautCard)
 
-    expect(mockNavigate).toHaveBeenCalledWith('/category/investment/buy?asset=XAUT')
+    expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/\/investing\/buy\?ref=/))
   })
 
   test('shows popular badge for tokenized assets', () => {

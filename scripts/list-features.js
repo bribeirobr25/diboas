@@ -3,10 +3,12 @@
 /**
  * Feature Flag Listing Script
  * Lists all feature flags and their current status
+ * Now includes subdomain-specific feature flags
  */
 
 import { featureFlagManager } from '../src/config/featureFlags.js'
 import { getEnvironmentInfo } from '../src/config/environments.js'
+import { SUBDOMAIN_SPECIFIC_FLAGS, SUBDOMAIN_FEATURE_MAPPINGS } from '../src/hooks/useSubdomainFeatureFlags.js'
 
 const colors = {
   reset: '\x1b[0m',
@@ -124,11 +126,106 @@ function printUsageExamples() {
   console.log(colorize('  pnpm env:validate', 'cyan'))
 }
 
+function printSubdomainFeatures() {
+  console.log(colorize('\n🏠 Subdomain-Specific Features:', 'blue'))
+  
+  const subdomains = ['www', 'dapp', 'b2b', 'learn', 'docs', 'investor', 'partners']
+  const subdomainEmojis = {
+    www: '🏠',
+    dapp: '💼', 
+    b2b: '🏢',
+    learn: '🎓',
+    docs: '📚',
+    investor: '📈',
+    partners: '🤝'
+  }
+  
+  subdomains.forEach(subdomain => {
+    const emoji = subdomainEmojis[subdomain] || '🌐'
+    console.log(colorize(`\n  ${emoji} ${subdomain.toUpperCase()} Subdomain:`, 'magenta'))
+    
+    // Show global features available for this subdomain
+    const globalFeatures = SUBDOMAIN_FEATURE_MAPPINGS[subdomain] || []
+    if (globalFeatures.length > 0) {
+      console.log(colorize('    Global Features:', 'cyan'))
+      globalFeatures.forEach(feature => {
+        console.log(`      • ${feature}`)
+      })
+    }
+    
+    // Show subdomain-specific features
+    const specificFeatures = Object.entries(SUBDOMAIN_SPECIFIC_FLAGS)
+      .filter(([_, flag]) => flag.subdomains.includes(subdomain))
+      .map(([flagName, flag]) => ({ flagName, ...flag }))
+    
+    if (specificFeatures.length > 0) {
+      console.log(colorize('    Specific Features:', 'cyan'))
+      specificFeatures.forEach(feature => {
+        const status = feature.defaultEnabled ? colorize('ON', 'green') : colorize('OFF', 'red')
+        console.log(`      ${status} ${feature.flagName}`)
+        console.log(colorize(`           ${feature.description}`, 'reset'))
+      })
+    }
+    
+    if (globalFeatures.length === 0 && specificFeatures.length === 0) {
+      console.log(colorize('    No specific features configured', 'yellow'))
+    }
+  })
+}
+
+function printSubdomainStatistics() {
+  console.log(colorize('\n📊 Subdomain Statistics:', 'blue'))
+  
+  const subdomains = ['www', 'dapp', 'b2b', 'learn', 'docs', 'investor', 'partners']
+  
+  subdomains.forEach(subdomain => {
+    const globalCount = (SUBDOMAIN_FEATURE_MAPPINGS[subdomain] || []).length
+    const specificCount = Object.entries(SUBDOMAIN_SPECIFIC_FLAGS)
+      .filter(([_, flag]) => flag.subdomains.includes(subdomain)).length
+    const total = globalCount + specificCount
+    
+    console.log(`  ${subdomain.toUpperCase()}: ${colorize(total, 'bright')} features (${globalCount} global + ${specificCount} specific)`)
+  })
+  
+  const totalSubdomainFeatures = Object.keys(SUBDOMAIN_SPECIFIC_FLAGS).length
+  console.log(`\nTotal Subdomain-Specific Features: ${colorize(totalSubdomainFeatures, 'bright')}`)
+}
+
 function main() {
+  const args = process.argv.slice(2)
+  const showSubdomains = args.includes('--subdomain') || args.includes('-s')
+  const showGlobalOnly = args.includes('--global') || args.includes('-g')
+  
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(colorize('\n🎛️  Feature Flag Listing Tool', 'cyan'))
+    console.log('\nUsage: npm run feature-flags:list [options]')
+    console.log('\nOptions:')
+    console.log('  -s, --subdomain    Show subdomain-specific features only')
+    console.log('  -g, --global       Show global features only')
+    console.log('  -h, --help         Show this help message')
+    console.log('\nExamples:')
+    console.log('  npm run feature-flags:list                # Show all features')
+    console.log('  npm run feature-flags:list --global       # Global features only')
+    console.log('  npm run feature-flags:list --subdomain    # Subdomain features only')
+    return
+  }
+  
   try {
     printHeader()
-    printFeatureFlags()
-    printStatistics()
+    
+    if (showSubdomains) {
+      printSubdomainFeatures()
+      printSubdomainStatistics()
+    } else if (showGlobalOnly) {
+      printFeatureFlags()
+      printStatistics()
+    } else {
+      printFeatureFlags()
+      printStatistics()
+      printSubdomainFeatures()
+      printSubdomainStatistics()
+    }
+    
     printUsageExamples()
     
     console.log(colorize('\n✨ Feature flag listing complete!\n', 'green'))

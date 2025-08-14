@@ -579,8 +579,18 @@ const handleAction = () => {
 
 ## Code Quality Standards
 
-### TypeScript Requirements
-- All new code MUST use TypeScript
+### Technology Stack Requirements
+
+#### **Primary Technology Choice**
+- **Node.js** is the primary backend technology for diBoaS platform
+- **Core Architecture**: Event-Driven Architecture + Domain-Driven Design + Provider Abstraction Layer
+
+#### **Technology Flexibility**
+- **Alternative Options**: Node.js/TypeScript or Go may be used for specific features
+- **Mandatory Requirement**: All implementations must maintain core architectural principles regardless of language choice
+
+#### **TypeScript Standards**
+- TypeScript is strongly recommended for all Node.js implementations
 - Implement proper type definitions for all interfaces
 - Use strict mode TypeScript configuration
 

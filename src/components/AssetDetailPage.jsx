@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
-import { Button } from '@/components/ui/button.jsx'
-import { Badge } from '@/components/ui/badge.jsx'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs.jsx'
+import { useNavigate } from 'react-router-dom'
+import { secureNavigationHelper } from '../utils/secureRouting.js'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import logger from '../utils/logger'
 import { 
   ArrowLeft,
@@ -33,8 +34,7 @@ const ASSET_BACKGROUND_IMAGES = {
   REIT: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=300&fit=crop&crop=center'  // Real estate theme
 }
 
-export default function AssetDetailPage() {
-  const { symbol } = useParams()
+export default function AssetDetailPage({ symbol }) {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('overview')
   const [assetData, setAssetData] = useState(null)
@@ -47,7 +47,7 @@ export default function AssetDetailPage() {
   // Fetch asset data and subscribe to updates
   useEffect(() => {
     if (!symbol) {
-      navigate('/category/investment')
+      navigate('/investing')
       return
     }
 
@@ -87,7 +87,7 @@ export default function AssetDetailPage() {
         
         // Navigate back if asset not found
         if (err.message?.includes('not found')) {
-          setTimeout(() => navigate('/category/investment'), 2000)
+          setTimeout(() => navigate('/investing'), 2000)
         }
       }
     }
@@ -165,15 +165,15 @@ export default function AssetDetailPage() {
   }, [assetData?.price])
 
   const handleBuyClick = () => {
-    navigate(`/category/investment/buy?asset=${symbol}`)
+    secureNavigationHelper.navigateToBuy(symbol, navigate)
   }
 
   const handleSellClick = () => {
-    navigate(`/category/investment/sell?asset=${symbol}`)
+    secureNavigationHelper.navigateToSell(symbol, navigate)
   }
 
   const handleBackClick = () => {
-    navigate('/category/investment')
+    navigate('/investing')
   }
 
   const handleRefreshPrice = async () => {

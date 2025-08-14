@@ -27,6 +27,7 @@ import SimpleMarketIndicators from './SimpleMarketIndicators.jsx'
 import PageHeader from './shared/PageHeader.jsx'
 import CategoryDashboard from './categories/CategoryDashboard.jsx'
 import { QUICK_ACTIONS, createTransactionNavigator } from '../utils/navigationHelpers.js'
+import { SECURE_ROUTES } from '../utils/secureRouting.js'
 import { useWalletBalance } from '../hooks/useTransactions.jsx'
 import { useDataManagerSubscription, useSafeDataManager } from '../hooks/useDataManagerSubscription.js'
 import { useDashboardTransactionDisplay } from '../hooks/useTransactionDisplay.js'
@@ -133,7 +134,7 @@ export default function AppDashboard() {
     setDashboardTransactionHistory(initialTransactionHistory)
     setIsTransactionHistoryLoading(false)
     
-    // Also listen for custom events (for backward compatibility)
+    // Also listen for custom events
     const handleCustomTransactionCompletedEvent = (customEvent) => {
       logger.debug('🔔 Custom transaction completed event received:', customEvent.detail)
       updateDashboardTransactionsDebounced()
@@ -267,7 +268,7 @@ export default function AppDashboard() {
         </div>
 
         {/* Minimalist Balance Card */}
-        <Card className="compact-balance-card interactive-card" onClick={() => navigate('/account')}>
+        <Card className="compact-balance-card interactive-card" onClick={() => navigate(SECURE_ROUTES.APP.ACCOUNT)}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex-1">
@@ -411,7 +412,7 @@ export default function AppDashboard() {
                     variant="ghost" 
                     size="sm"
                     className="button-ghost"
-                    onClick={() => navigate('/account')}
+                    onClick={() => navigate(SECURE_ROUTES.APP.ACCOUNT)}
                   >
                     View All
                     <ArrowRight className="w-4 h-4 ml-2" />

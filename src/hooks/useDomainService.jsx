@@ -24,45 +24,60 @@ export function DomainServicesProvider({ children, domainRegistry }) {
 /**
  * Hook to access domain services
  * @param {string} serviceName - The name of the service to retrieve
- * @returns {object} Domain service instance
+ * @param {object} options - Options for service retrieval
+ * @returns {object} Domain service instance or null if not available
  */
-export function useDomainService(serviceName) {
+export function useDomainService(serviceName, options = {}) {
+  const { throwOnError = true } = options
   const domainRegistry = useContext(DomainServicesContext)
   
   if (!domainRegistry) {
-    throw new Error('useDomainService must be used within a DomainServicesProvider')
+    if (throwOnError) {
+      throw new Error('useDomainService must be used within a DomainServicesProvider')
+    }
+    return null
   }
 
-  switch (serviceName) {
-    case 'fee':
-      return domainRegistry.getFeeCalculationService()
-    
-    case 'feeRepository':
-      return domainRegistry.getFeeRateRepository()
-    
-    case 'account':
-      return domainRegistry.getAccountService()
-    
-    case 'balance':
-      return domainRegistry.getBalanceService()
-    
-    case 'transaction':
-      return domainRegistry.getTransactionService()
-    
-    case 'userRepository':
-      return domainRegistry.getUserRepository()
-    
-    case 'accountRepository':
-      return domainRegistry.getAccountRepository()
-    
-    case 'balanceRepository':
-      return domainRegistry.getBalanceRepository()
-    
-    case 'transactionRepository':
-      return domainRegistry.getTransactionRepository()
-    
-    default:
-      throw new Error(`Unknown domain service: ${serviceName}`)
+  try {
+    switch (serviceName) {
+      case 'fee':
+        return domainRegistry.getFeeCalculationService()
+      
+      case 'feeRepository':
+        return domainRegistry.getFeeRateRepository()
+      
+      case 'account':
+        return domainRegistry.getAccountService()
+      
+      case 'balance':
+        return domainRegistry.getBalanceService()
+      
+      case 'transaction':
+        return domainRegistry.getTransactionService()
+      
+      case 'userRepository':
+        return domainRegistry.getUserRepository()
+      
+      case 'accountRepository':
+        return domainRegistry.getAccountRepository()
+      
+      case 'balanceRepository':
+        return domainRegistry.getBalanceRepository()
+      
+      case 'transactionRepository':
+        return domainRegistry.getTransactionRepository()
+      
+      default:
+        if (throwOnError) {
+          throw new Error(`Unknown domain service: ${serviceName}`)
+        }
+        return null
+    }
+  } catch (error) {
+    if (throwOnError) {
+      throw error
+    }
+    return null
   }
 }
 

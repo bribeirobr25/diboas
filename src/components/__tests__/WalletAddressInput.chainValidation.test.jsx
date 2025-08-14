@@ -1,10 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import WalletAddressInput from '../transactions/WalletAddressInput.jsx'
 
 // Mock the wallet address database
 vi.mock('../../utils/walletAddressDatabase.js', () => ({
+  detectAddressNetwork: vi.fn(),
   detectAddressNetworkDetailed: vi.fn(),
   searchWalletAddresses: vi.fn(),
   getRecentWalletAddresses: vi.fn(() => []),
@@ -12,9 +14,22 @@ vi.mock('../../utils/walletAddressDatabase.js', () => ({
   getNetworkAddresses: vi.fn(() => [])
 }))
 
-import { detectAddressNetworkDetailed, searchWalletAddresses } from '../../utils/walletAddressDatabase.js'
+import { detectAddressNetwork, detectAddressNetworkDetailed, searchWalletAddresses } from '../../utils/walletAddressDatabase.js'
 
 describe('WalletAddressInput - Enhanced Chain Validation', () => {
+  const createControlledComponent = () => {
+    let currentValue = ''
+    const onChange = vi.fn((newValue) => {
+      currentValue = newValue
+    })
+    const getProps = () => ({
+      value: currentValue,
+      onChange,
+      validationErrors: {}
+    })
+    return { getProps, onChange }
+  }
+  
   const defaultProps = {
     value: '',
     onChange: vi.fn(),
@@ -66,6 +81,7 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
 
     supportedChains.forEach(({ network, address, label }) => {
       it(`should accept valid ${label} address`, async () => {
+        detectAddressNetwork.mockReturnValue(network)
         detectAddressNetworkDetailed.mockReturnValue({
           network,
           isValid: true,
@@ -73,10 +89,27 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
           error: null
         })
 
-        render(<WalletAddressInput {...defaultProps} />)
+        // Create a wrapper component to handle state
+        const TestWrapper = () => {
+          const [value, setValue] = useState('')
+          const handleChange = (newValue) => {
+            setValue(newValue)
+            defaultProps.onChange(newValue)
+          }
+          return <WalletAddressInput value={value} onChange={handleChange} validationErrors={{}} />
+        }
+
+        render(<TestWrapper />)
         
         const input = screen.getByPlaceholderText(/Enter wallet address/)
+        
+        // Type the address
         await user.type(input, address)
+        
+        // Wait for the input value to be set
+        await waitFor(() => {
+          expect(input.value).toBe(address)
+        })
         
         // Should not show error message
         await waitFor(() => {
@@ -84,8 +117,11 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
           expect(screen.queryByText(/Invalid/)).not.toBeInTheDocument()
         })
         
-        // Should call onChange with the address
-        expect(defaultProps.onChange).toHaveBeenCalledWith(address)
+        // Should call onChange with the full address
+        expect(defaultProps.onChange).toHaveBeenCalled()
+        const calls = defaultProps.onChange.mock.calls
+        const finalValue = calls[calls.length - 1][0]
+        expect(finalValue).toBe(address)
       })
     })
   })
@@ -136,6 +172,7 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
 
     unsupportedChains.forEach(({ network, address, errorMessage }) => {
       it(`should reject ${network} address with helpful error`, async () => {
+        detectAddressNetwork.mockReturnValue(network)
         detectAddressNetworkDetailed.mockReturnValue({
           network,
           isValid: true,
@@ -143,10 +180,25 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
           error: `${errorMessage}. Please use BTC, ETH, SOL, or SUI addresses.`
         })
 
-        render(<WalletAddressInput {...defaultProps} />)
+        // Create a wrapper component to handle state
+        const TestWrapper = () => {
+          const [value, setValue] = useState('')
+          const handleChange = (newValue) => {
+            setValue(newValue)
+            defaultProps.onChange(newValue)
+          }
+          return <WalletAddressInput value={value} onChange={handleChange} validationErrors={{}} />
+        }
+
+        render(<TestWrapper />)
         
         const input = screen.getByPlaceholderText(/Enter wallet address/)
         await user.type(input, address)
+        
+        // Wait for the input value to be set
+        await waitFor(() => {
+          expect(input.value).toBe(address)
+        })
         
         // Should show error message
         await waitFor(() => {
@@ -155,7 +207,10 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
         })
         
         // Should still call onChange (let parent handle validation)
-        expect(defaultProps.onChange).toHaveBeenCalledWith(address)
+        expect(defaultProps.onChange).toHaveBeenCalled()
+        const calls = defaultProps.onChange.mock.calls
+        const finalValue = calls[calls.length - 1][0]
+        expect(finalValue).toBe(address)
       })
     })
   })
@@ -172,6 +227,7 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
 
     invalidAddresses.forEach(({ address, description }) => {
       it(`should handle ${description} gracefully`, async () => {
+        detectAddressNetwork.mockReturnValue(null)
         detectAddressNetworkDetailed.mockReturnValue({
           network: null,
           isValid: false,
@@ -179,7 +235,17 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
           error: 'Invalid wallet address format. Please enter a valid BTC, ETH, SOL, or SUI address.'
         })
 
-        render(<WalletAddressInput {...defaultProps} />)
+        // Create a wrapper component to handle state
+        const TestWrapper = () => {
+          const [value, setValue] = useState('')
+          const handleChange = (newValue) => {
+            setValue(newValue)
+            defaultProps.onChange(newValue)
+          }
+          return <WalletAddressInput value={value} onChange={handleChange} validationErrors={{}} />
+        }
+
+        render(<TestWrapper />)
         
         const input = screen.getByPlaceholderText(/Enter wallet address/)
         if (address) {
@@ -195,7 +261,13 @@ describe('WalletAddressInput - Enhanced Chain Validation', () => {
         
         // Should call onChange regardless
         if (address) {
-          expect(defaultProps.onChange).toHaveBeenCalledWith(address)
+          await waitFor(() => {
+            expect(input.value).toBe(address)
+          })
+          expect(defaultProps.onChange).toHaveBeenCalled()
+          const calls = defaultProps.onChange.mock.calls
+          const finalValue = calls[calls.length - 1][0]
+          expect(finalValue).toBe(address)
         }
       })
     })

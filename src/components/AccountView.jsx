@@ -15,6 +15,7 @@ import PageHeader from './shared/PageHeader.jsx'
 import TransactionFilters from './account/TransactionFilters.jsx'
 import AdvancedModeToggle from './shared/AdvancedModeToggle.jsx'
 import { NAVIGATION_PATHS } from '../utils/navigationHelpers.js'
+import { getDashboardPath } from '../utils/secureRouting.js'
 import { useWalletBalance } from '../hooks/useTransactions.jsx'
 import { useSafeDataManager, useDataManagerSubscription } from '../hooks/useDataManagerSubscription.js'
 import TransactionIcon from './ui/TransactionIcon.tsx'
@@ -114,7 +115,7 @@ export default function AccountView() {
     <div className="main-layout">
       <PageHeader
         showBackButton={true}
-        backTo={NAVIGATION_PATHS.APP}
+        backTo={getDashboardPath()}
         showUserActions={true}
         title="Account Overview"
       />

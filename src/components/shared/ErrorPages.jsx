@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
+import { getDashboardPath } from '../../utils/secureRouting.js'
 import { Button } from '@/components/ui/button.jsx'
 import { Badge } from '@/components/ui/badge.jsx'
 import { Alert, AlertDescription } from '@/components/ui/alert.jsx'
@@ -60,7 +61,7 @@ export function NotFoundErrorPage() {
     } else if (window.history.length > 1) {
       navigate(-1)
     } else {
-      navigate('/app')
+      navigate(getDashboardPath())
     }
   }
 
@@ -382,7 +383,7 @@ export function NetworkErrorPage() {
               </Button>
 
               <Button 
-                onClick={() => navigate('/app')}
+                onClick={() => navigate(getDashboardPath())}
                 className="flex items-center gap-2"
                 variant="outline"
               >
@@ -505,7 +506,7 @@ export function GenericErrorPage({
 
               {showGoHome && (
                 <Button 
-                  onClick={() => navigate('/app')}
+                  onClick={() => navigate(getDashboardPath())}
                   className="flex items-center gap-2"
                   variant="outline"
                 >

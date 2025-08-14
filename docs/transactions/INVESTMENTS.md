@@ -49,9 +49,13 @@ Investment category allows users to easily invest into Crypto, Stocks, Gold, Ind
 
 ### Fee Structure
 - **diBoaS fee**: 0.09% of fiat transaction amount
-- **Network fee**: Based on selected asset (same as Withdraw)
-- **Payment fee**: For external payments (same as Add Transaction)
-- **DEX fee**: Only for On-Chain transactions (same as Withdraw)
+- **Network fee**: Based on selected asset's chain:
+  - BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%
+- **Payment fee**: For On-Ramp external payments:
+  - Apple Pay: 0.5%, Google Pay: 0.5%
+  - Credit Card: 1%, Bank: 1%
+  - PayPal: 3%
+- **DEX fee**: For On-Chain transactions: 0.8% (0% for Solana)
 
 ## Sell Assets ✅
 
@@ -87,8 +91,9 @@ Investment category allows users to easily invest into Crypto, Stocks, Gold, Ind
 
 ### Fee Structure
 - **diBoaS fee**: 0.09% of fiat transaction amount
-- **Network fee**: Based on selected asset (same as Withdraw)
-- **DEX fee**: Only for On-Chain transactions (same as Withdraw)
+- **Network fee**: Based on selected asset's chain:
+  - BTC: 1%, ETH: 0.5%, SOL: 0.0001%, SUI: 0.0005%
+- **DEX fee**: For On-Chain transactions: 0.8% (0% for Solana)
 
 ## Validation Requirements
 
